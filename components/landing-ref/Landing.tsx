@@ -1,7 +1,7 @@
 // Landing del cuaderno — réplica fiel de la referencia de la dueña
 // (de-luchar-a-merecer.lovable.app, 2026-12-05). REFERENCIA = CONTRATO (16).
 // Únicos cambios a la referencia, por veracidad (61) — anotados en ESTADO.md:
-//  · Ana se presenta como chat con IA (no "psicóloga": no lo es).
+//  · Ruth se presenta como chat con IA (no "psicóloga": no lo es).
 //  · Las prácticas duran "de 1 a 3 minutos", como dice el cuaderno real (no 5).
 //  · Footer con enlaces reales a las páginas legales.
 
@@ -38,7 +38,7 @@ import {
 } from "./Movimiento";
 
 const CTA_HREF = process.env.NEXT_PUBLIC_HOTMART_CHECKOUT_URL ?? "#oferta";
-const ANA_URL = "https://psicologacristiana.lovable.app/";
+const RUTH_URL = "https://ruth-tu-companera-de-fe.lovable.app/";
 
 function Cta({
   children,
@@ -641,7 +641,7 @@ export function Landing() {
             </div>
           </Revelar>
 
-          {/* Súper bono: Ana (chat con IA, gratis) */}
+          {/* Súper bono: Ruth (chat con IA, gratis) */}
           <div className="relative mx-auto mt-8 max-w-4xl overflow-hidden rounded-3xl bg-(image:--l-gradient-dusk) p-6 text-(--l-primary-fg) shadow-(--l-shadow-soft) md:p-10">
             <span className="inline-block rounded-full bg-(--l-gold) px-4 py-1 text-xs font-bold tracking-widest text-(--l-fg) uppercase">
               Súper bono de regalo
@@ -649,26 +649,26 @@ export function Landing() {
             <div className="mt-4 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
               <div className="min-w-0">
                 <h3 className="l-serif text-2xl font-bold md:text-3xl">
-                  Ana, tu compañera de fe, contigo cuando la necesites 🕊
+                  Ruth, tu compañera de fe, contigo cuando la necesites 🕊
                 </h3>
                 <p className="mt-3 opacity-90">
-                  Junto con tu cuaderno recibes acceso gratis a Ana, un chat con
+                  Junto con tu cuaderno recibes acceso gratis a Ruth, un chat con
                   inteligencia artificial con quien puedes hablar en cualquier
                   momento del día. Cuéntale cómo te sientes, desahógate sin
                   juicio y recibe palabras de calma y fe para seguir tus 21
                   pasos.
                 </p>
                 <p className="mt-2 text-sm opacity-80">
-                  Ana no es una psicóloga ni reemplaza la ayuda profesional.
+                  Ruth no es una psicóloga ni reemplaza la ayuda profesional.
                 </p>
               </div>
               <a
-                href={ANA_URL}
+                href={RUTH_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex min-h-11 shrink-0 items-center justify-center rounded-full bg-(--l-primary-fg) px-6 py-3 text-center font-bold text-(--l-primary) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--l-primary-fg)"
               >
-                Conocer a Ana
+                Conocer a Ruth
               </a>
             </div>
           </div>
