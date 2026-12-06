@@ -643,9 +643,19 @@ export function Landing() {
 
           {/* Súper bono: Ruth (chat con IA, gratis) */}
           <div className="relative mx-auto mt-8 max-w-4xl overflow-hidden rounded-3xl bg-(image:--l-gradient-dusk) p-6 text-(--l-primary-fg) shadow-(--l-shadow-soft) md:p-10">
-            <span className="inline-block rounded-full bg-(--l-gold) px-4 py-1 text-xs font-bold tracking-widest text-(--l-fg) uppercase">
-              Súper bono de regalo
-            </span>
+            <div className="flex items-center gap-4">
+              <Image
+                src="/img/landing/ruth.webp"
+                alt="Ruth, tu compañera de fe, sonriendo junto a una Biblia y una taza de té"
+                width={480}
+                height={480}
+                sizes="80px"
+                className="size-20 shrink-0 rounded-full border-2 border-(--l-gold) object-cover shadow-(--l-shadow-soft)"
+              />
+              <span className="inline-block rounded-full bg-(--l-gold) px-4 py-1 text-xs font-bold tracking-wide whitespace-nowrap text-(--l-fg) uppercase">
+                Súper bono de regalo
+              </span>
+            </div>
             <div className="mt-4 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
               <div className="min-w-0">
                 <h3 className="l-serif text-2xl font-bold md:text-3xl">
