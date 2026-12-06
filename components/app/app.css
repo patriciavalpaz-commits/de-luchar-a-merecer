@@ -1,0 +1,280 @@
+/* ============================================================================
+   APP — componentes con RELIEVE (FICHA-ARTE: aprobado 2026-12-03).
+   Solo consume tokens de components/landing/tokens.css. Relieve SOLO en lo que
+   se toca (botones, opciones, tarjetas, chips); fondos y textos siguen planos.
+   ============================================================================ */
+
+/* Fondo con profundidad de las pantallas de la app (atardecer + lavanda) */
+.app-fondo {
+  background:
+    radial-gradient(420px 280px at 90% -4%, color-mix(in oklab, var(--sunset) 60%, transparent), transparent 72%),
+    radial-gradient(360px 260px at -10% 36%, color-mix(in oklab, var(--lav) 16%, transparent), transparent 72%),
+    var(--bg);
+}
+
+/* Botón principal: cara en degradé + canto inferior + brillo; al tocarlo se hunde */
+.btn-3d {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--surface);
+  text-shadow: 0 1px 0 rgb(60 30 0 / 0.25);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--accent) 72%, var(--sunset)) 0%,
+    var(--accent) 58%,
+    color-mix(in oklab, var(--accent) 90%, var(--accent-deep)) 100%
+  );
+  box-shadow:
+    0 4px 0 var(--accent-deep),
+    0 16px 24px -8px color-mix(in oklab, var(--accent) 60%, transparent),
+    inset 0 1px 0 rgb(255 240 220 / 0.55),
+    inset 0 -2px 0 rgb(60 30 0 / 0.12);
+  transition:
+    transform 120ms var(--ease-out),
+    box-shadow 120ms var(--ease-out),
+    opacity 200ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.btn-3d:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 var(--accent-deep),
+    0 6px 12px -6px color-mix(in oklab, var(--accent) 60%, transparent),
+    inset 0 1px 0 rgb(255 240 220 / 0.4),
+    inset 0 2px 6px rgb(60 30 0 / 0.2);
+}
+.btn-3d:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.btn-3d:focus-visible,
+.opcion-3d:focus-visible,
+.tecla-3d:focus-visible,
+.btn-suave:focus-visible {
+  outline: 2px solid var(--brand-plum);
+  outline-offset: 3px;
+}
+.btn-3d .play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgb(255 253 249 / 0.22);
+  box-shadow: inset 0 1px 0 rgb(255 253 249 / 0.4);
+}
+
+/* Botón secundario de texto (≥44px de área táctil) */
+.btn-suave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  width: 100%;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Opción de respuesta (ancho completo): elevada → elegida queda hundida en ciruela */
+.opcion-3d {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
+  background: linear-gradient(180deg, var(--surface), var(--surface-2));
+  border: 1px solid var(--border-sand);
+  box-shadow: 0 3px 0 var(--sand-deep), 0 8px 14px -8px rgb(var(--tinta-rgb) / 0.3), var(--luz);
+  transition:
+    transform 120ms var(--ease-out),
+    box-shadow 120ms var(--ease-out),
+    background 200ms var(--ease-out),
+    color 200ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.opcion-3d:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--sand-deep), var(--luz);
+}
+.opcion-3d[aria-checked='true'] {
+  transform: translateY(2px);
+  color: var(--surface);
+  border-color: var(--plum-deep);
+  background: linear-gradient(180deg, var(--plum-deep), var(--brand-plum));
+  box-shadow: 0 1px 0 var(--plum-deep), inset 0 3px 8px rgb(20 0 12 / 0.45);
+}
+.opcion-3d .gota {
+  color: var(--lav);
+}
+.opcion-3d[aria-checked='true'] .gota {
+  color: var(--accent);
+}
+
+/* Tecla de ánimo (grilla 2×2) */
+.tecla-3d {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 112px;
+  padding: 12px;
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: linear-gradient(180deg, var(--surface), var(--surface-2));
+  border: 1px solid var(--border-sand);
+  box-shadow: 0 4px 0 var(--sand-deep), 0 12px 20px -10px rgb(var(--tinta-rgb) / 0.32), var(--luz);
+  transition:
+    transform 120ms var(--ease-out),
+    box-shadow 120ms var(--ease-out),
+    background 200ms var(--ease-out),
+    color 200ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.tecla-3d:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--sand-deep), var(--luz);
+}
+.tecla-3d[aria-checked='true'] {
+  transform: translateY(3px);
+  color: var(--surface);
+  border-color: var(--plum-deep);
+  background: linear-gradient(180deg, var(--plum-deep), var(--brand-plum));
+  box-shadow: 0 1px 0 var(--plum-deep), inset 0 4px 10px rgb(20 0 12 / 0.45);
+}
+.tecla-3d .gota {
+  width: 48px;
+  height: 48px;
+}
+
+/* Chip de ícono "gota": esfera suave con brillo */
+.gota {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  color: var(--lav);
+  background: radial-gradient(circle at 32% 26%, var(--surface) 0%, var(--lav-soft) 46%, var(--lav-deep) 100%);
+  box-shadow:
+    0 2px 0 var(--lav-deep),
+    0 6px 10px -4px color-mix(in oklab, var(--lav) 50%, transparent),
+    inset 0 1px 0 rgb(255 253 249 / 0.9);
+}
+.gota-ambar {
+  color: var(--accent);
+  background: radial-gradient(
+    circle at 32% 26%,
+    var(--surface) 0%,
+    color-mix(in oklab, var(--sunset) 45%, var(--surface)) 46%,
+    var(--sunset) 100%
+  );
+  box-shadow:
+    0 2px 0 color-mix(in oklab, var(--sunset) 60%, var(--accent)),
+    0 6px 10px -4px color-mix(in oklab, var(--accent) 40%, transparent),
+    inset 0 1px 0 rgb(255 253 249 / 0.9);
+}
+
+/* Tarjeta elevada con brillo superior */
+.tarjeta-3d {
+  border-radius: 20px;
+  border: 1px solid var(--border-sand);
+  background: linear-gradient(180deg, var(--surface), color-mix(in oklab, var(--surface) 70%, var(--surface-2)));
+  box-shadow: var(--elev-2), var(--luz);
+}
+
+/* Campo de texto hundido */
+.campo-3d {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: 20px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--surface-2);
+  border: 1px solid var(--border-sand);
+  box-shadow: inset 0 2px 4px rgb(var(--tinta-rgb) / 0.12);
+  transition: border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+.campo-3d::placeholder {
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+.campo-3d:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: inset 0 2px 4px rgb(var(--tinta-rgb) / 0.12), 0 0 0 3px color-mix(in oklab, var(--accent) 20%, transparent);
+}
+
+/* Barra de progreso del onboarding: riel hundido + relleno en relieve */
+.progreso-3d {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  box-shadow: inset 0 1px 2px rgb(var(--tinta-rgb) / 0.2);
+  overflow: hidden;
+}
+.progreso-3d > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 70%, var(--sunset)), var(--accent));
+  box-shadow: inset 0 1px 0 rgb(255 240 220 / 0.5);
+  transition: width 300ms var(--ease-out);
+}
+
+/* Respiración guiada: círculo que crece al inhalar y se encoge al exhalar */
+@keyframes respirar {
+  0% { transform: scale(0.72); }
+  40% { transform: scale(1); }      /* 4 s inhala */
+  100% { transform: scale(0.72); }  /* 6 s exhala */
+}
+.respira-circulo {
+  animation: respirar 10s var(--ease-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .respira-circulo {
+    animation: none;
+  }
+  .btn-3d,
+  .opcion-3d,
+  .tecla-3d,
+  .progreso-3d > span {
+    transition: none;
+  }
+}
+
+/* Hairline degradé ámbar → lavanda (máx. 1-3 elementos clave por vista).
+   El relleno se cambia con --relleno (por defecto, la superficie). */
+.borde-degrade {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--relleno, var(--surface)), var(--relleno, var(--surface))) padding-box,
+    linear-gradient(135deg, color-mix(in oklab, var(--accent) 70%, var(--sunset)), var(--lav)) border-box;
+}

@@ -1,0 +1,116 @@
+/* ============================================================================
+   KIT DE LANDING — tokens.css
+   EL ÚNICO ARCHIVO QUE SE TEMATIZA. Los componentes del kit consumen SOLO estas
+   variables: cambias estos valores con la FICHA-ARTE.md del proyecto y toda la
+   landing cambia de piel sin tocar un .tsx.
+
+   Cómo se usa (orden de "EL KIT PRIMERO" en 55-DISENO-DE-LANDING.md):
+   1. FICHA-ARTE.md aprobada (16 PASO 0 — jamás inventar hex aquí).
+   2. Reemplazar TODOS los valores marcados "← reemplazar con FICHA-ARTE".
+   3. Importar este archivo en app/globals.css DESPUÉS de @import "tailwindcss".
+   4. Verificar contraste AA (≥4.5:1 texto / ≥3:1 UI) con los valores finales.
+
+   Reglas que NO cambian al tematizar:
+   - Ni #000 ni #FFF puros; casi-negro y casi-blanco CON tinte (DESIGN-CORE §2).
+   - El acento va SOLO en CTA y dato clave (60-30-10) — el kit ya lo aplica así.
+   - --chip-bg y los color-mix derivados se recalculan solos desde --accent.
+   ============================================================================ */
+
+:root {
+  /* ── SUPERFICIES (3 niveles: base / elevada / hundida) ── */
+  --bg: #faf5ee;              /* ← reemplazar con FICHA-ARTE — fondo base (jamás #FFF/#000 puros) */
+  --surface: #fffdf9;         /* ← reemplazar con FICHA-ARTE — secciones elevadas y cards */
+  --surface-2: #f3ebdf;       /* ← reemplazar con FICHA-ARTE — hundido: wells, frames placeholder */
+
+  /* ── TEXTO (casi-negro CON tinte, familia única de neutros) ── */
+  --text-primary: #231f20;    /* ← reemplazar con FICHA-ARTE */
+  --text-secondary: #5c5157;  /* ← reemplazar con FICHA-ARTE */
+  --text-tertiary: #6b5f66;   /* ← reemplazar con FICHA-ARTE — SIEMPRE ≥4.5:1 sobre --bg/--surface/--surface-2 (audit-conversion lo verifica; este placeholder da 5.0-5.8:1) */
+
+  /* ── MARCA ── */
+  --accent: #8f5c0e;          /* ← reemplazar con FICHA-ARTE — el acento del brand kit */
+  --accent-2: #8e7cc3;        /* ← reemplazar con FICHA-ARTE — 2ª nota SOLO si la ficha la define;
+                                 si no hay 2ª nota, repetir aquí el valor de --accent */
+
+  /* ── FORMA (radios del brand kit — UNO por rol, toda la página) ── */
+  --radius-card: 20px;        /* ← reemplazar con FICHA-ARTE — cards, frames, secciones */
+  --radius-button: 999px;      /* ← reemplazar con FICHA-ARTE — botones y chips de ícono */
+
+  /* ── TIPOGRAFÍA (2 familias de la ficha — jamás Inter/Roboto/system-ui de marca) ── */
+  --font-display: var(--font-playfair), Georgia, serif;      /* ← reemplazar con FICHA-ARTE (display) */
+  --font-body: var(--font-montserrat), 'Segoe UI', sans-serif;    /* ← reemplazar con FICHA-ARTE (body) */
+
+  /* ── SOMBRAS con el TINTE del neutro de marca (49 Parte 2c — nunca negro puro) ── */
+  --shadow-1: 0 1px 2px rgb(70 45 40 / 0.06);          /* ← reemplazar el tinte RGB con FICHA-ARTE */
+  --shadow-2: 0 12px 32px -12px rgb(70 45 40 / 0.16);  /* ← reemplazar el tinte RGB con FICHA-ARTE */
+
+  /* ── DERIVADOS (no se tocan: se recalculan solos desde --accent) ── */
+  --chip-bg: color-mix(in oklab, var(--accent) 10%, transparent);
+
+  /* ── MARCA (propios de De Luchar a Merecer) ── */
+  --brand-plum: #5b2346;
+  --rose: #d8b6c4;
+  --accent-on-dark: #e3b25c; /* acento legible sobre el bloque invertido (8.4:1) */
+  --sunset: #f3c9a3; /* durazno del atardecer del tablero de marca (solo fondos) */
+  --border-sand: #e6d8c3;
+  --font-script: var(--font-greatvibes), cursive;
+}
+
+/* ============================================================================
+   EJEMPLO LLENO (referencia de cómo queda tematizado — NO copiar estos hex a
+   una app real: fallan el test de intercambiabilidad de 16/DESIGN-CORE §4.
+   App ficticia de finanzas, modo oscuro DERIVADO, acento latón, display grotesk)
+
+:root {
+  --bg: #101216;
+  --surface: #171a21;
+  --surface-2: #12141a;
+  --text-primary: #e7e9ee;
+  --text-secondary: #9ca1ad;
+  --text-tertiary: #767c89;
+  --accent: #c9a24b;
+  --accent-2: #c9a24b;
+  --radius-card: 16px;
+  --radius-button: 12px;
+  --font-display: 'Archivo', 'Helvetica Neue', sans-serif;
+  --font-body: 'Instrument Sans', 'Segoe UI', sans-serif;
+  --shadow-1: 0 1px 2px rgb(5 6 10 / 0.5);
+  --shadow-2: 0 12px 32px -12px rgb(5 6 10 / 0.6);
+  --chip-bg: color-mix(in oklab, var(--accent) 10%, transparent);
+}
+============================================================================ */
+
+/* Base mínima que el kit asume (no tematizar) */
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+}
+
+/* ============================================================================
+   APP — capa de RELIEVE táctil (aprobada por la dueña 2026-12-03, FICHA-ARTE)
+   Botones con canto inferior + brillo; opciones elevadas que se hunden al elegir.
+   ============================================================================ */
+:root {
+  --accent-deep: #6a430a;     /* canto inferior del botón principal */
+  --plum-deep: #3c142d;       /* canto / hundido de la opción elegida */
+  --sand-deep: #d6c3a6;       /* canto de opciones y tarjetas elevadas */
+  --lav: #8e7cc3;
+  --lav-soft: #efeaf9;
+  --lav-deep: #d9d0ef;
+  --olive: #4e7a51;
+  --error: #a8432f;
+  --tinta-rgb: 91 35 70;      /* tinte de sombras (ciruela) */
+  --luz: inset 0 1px 0 rgb(255 253 249 / 0.9);
+  --elev-1: 0 1px 0 var(--sand-deep), 0 2px 4px -1px rgb(var(--tinta-rgb) / 0.12), 0 8px 16px -8px rgb(var(--tinta-rgb) / 0.2);
+  --elev-2: 0 2px 0 var(--sand-deep), 0 4px 8px -2px rgb(var(--tinta-rgb) / 0.12), 0 16px 32px -12px rgb(var(--tinta-rgb) / 0.28);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}

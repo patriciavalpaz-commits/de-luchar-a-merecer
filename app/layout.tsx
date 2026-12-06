@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import { Great_Vibes, Montserrat, Playfair_Display } from "next/font/google";
+import "./globals.css";
+
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  display: "swap",
+});
+
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const greatVibes = Great_Vibes({
+  variable: "--font-greatvibes",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "De Luchar a Merecer — Ya no sobrevivo, ahora recibo",
+  description:
+    "Un cuaderno de 21 pasos, con la voz de Lía, para dejar de poder con todo y aprender a descansar, pedir y recibir sin culpa.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="es"
+      data-scroll-behavior="smooth"
+      className={`${playfair.variable} ${montserrat.variable} ${greatVibes.variable} antialiased`}
+    >
+      <body className="min-h-dvh">{children}</body>
+    </html>
+  );
+}

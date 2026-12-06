@@ -1,0 +1,96 @@
+# ESTADO — De Luchar a Merecer
+Última actualización: 2026-12-05 | Sesión actual: 1
+
+⏸️ CHECKPOINT (2026-12-05) — Onboarding + paywall LISTOS · audios de Lía en la web (/escuchar/reconocer|recuperarte|recibir, rutas fijas para QR; el Bono mp3 NO es público, va a Hotmart) · dominio elegido delucharamerecer.com, la dueña lo está comprando (Vercel → Domains). Pantalla en curso: ninguna. Próximo: "comprado" → deploy (62/08) → 3 QR → rearmar PDF del cuaderno (cambiar "4 minutos" por 2).
+
+⏸️ CHECKPOINT — Fase: PRODUCTOS PDF TERMINADOS. Workbook 81 págs (productos/workbook/De-Luchar-a-Merecer-Cuaderno.pdf) · Bono 2 Cartas 22 págs y Bono 3 Frases 15 págs (productos/bonos/*.pdf). Landing pendiente de 4ª pasada del revisor tras entregas de la dueña.
+Cómo se arman: node productos/workbook/armar.js · node productos/bonos/armar-cartas.js · node productos/bonos/armar-frases.js → HTML → PDF con Edge headless (el PDF aparece unos segundos DESPUÉS de que el comando termina: esperar/consultar el archivo). Verificar cortes copiando a web/public/_cuaderno-preview (temporal, BORRAR después) y midiendo con Playwright.
+Audios: guiones listos en productos/audios/ (GUIONES-DE-AUDIO.md + 5 .txt para copiar; voz con IA tipo ElevenLabs, música con Suno, mezcla en CapCut). Pendiente dueña: grabar, subir y pasar enlaces → yo genero QR en el cuaderno + muestra 30s en la landing.
+APP — Protocolo A/B/C de la pantalla principal "Mi Refugio Hoy" PRESENTADO (2026-12-03): docs/revisiones/direcciones-abc.html + .png. A = El jardín de hoy (Muro de Florecimiento al frente) · B = La carta de Lía (carta diaria + termómetro deslizable) · C = La ruta de las 3 R (mapa de 21 pasos en banda ciruela). Misma paleta/fuentes del tablero (contrato); divergen en composición y dispositivo. Fuentes verificadas (Playfair/Montserrat/Great Vibes cargan).
+DECIDIDO: le gustaron las 3 → Hoy = B (carta de Lía) · Mi ruta = C · Mi muro = A · Yo (ver FICHA-ARTE Trazabilidad). + RELIEVE táctil en botones/tarjetas pedido por la dueña → mockup docs/revisiones/app-combinada.html/.png (Hoy · Mi ruta · Mi muro). Relieve APROBADO por la dueña (2026-12-03).
+Imágenes nuevas de Lía (dueña, 2026-12-03) en productos/assets + web/public/img (900px webp): lia-ventana (lluvia, cansada → Reconocer / onboarding "cómo llegas") · lia-respira (meditando → práctica 3 min / Recuperarte / audio Permiso para soltar) · lia-libre (bailando → Recibir / celebración / paywall) · lia-esperanza (mira al cielo → bienvenida del onboarding). Son ilustraciones del personaje, no testimonios.
+ONBOARDING + PAYWALL ✅ LISTOS (2026-12-04) tras 4-5 pasadas del revisor-visual. Onboarding /app/bienvenida: 36/40 · 17/20 · copy 16/20 · FIEL (docs/revisiones/onboarding-veredicto.md, capturas onboarding-375.png + onboarding/paso-XX). Paywall /app/plan: 36/40 · 17/20 · copy 18/20 · FIEL (paywall-veredicto.md, paywall-375/-completo/-mensual.png; capturado con URL de prueba local en .env.local, ya borrado). tsc ✓ lint ✓ build ✓. Ambos en el umbral exacto: no agregar aire vacío (pasos 02 y 08 tienen ~180px libres, mejora opcional).
+Copy PROVISIONAL hasta aprobar FICHA-AVATAR (4/10 VoC). Paywall: titular = dolor elegido ("ya no tienes que poder con todo") + 3 R, beneficios personalizados, línea de tiempo (hoy / 7 días / primer cobro US$ con fecha), anual preseleccionado ciruela, precio cuenta animado, CTA fijo + "Ahora no" en la barra; X vuelve a la bienvenida. Sin garantía ni prueba social. Checkout: NEXT_PUBLIC_HOTMART_APP_ANUAL_URL / _MENSUAL_URL (faltan → aviso "abre muy pronto").
+AUDIOS ElevenLabs recibidos (2026-12-04) en OneDrive\Escritorio\DE LUCHAR A MERECER - EBOOK\audios de lia elevenlabs: "bienvenida" 22s = muestra landing · "uno" 2:06 = Etapa 1 · "Dos" 1:59 = Etapa 2 · "tres" 1:57 = Etapa 3 · "ultimo" 3:11 = Bono Permiso para soltar. Solo voz (falta confirmar música). Pendiente: decidir dónde se alojan → QR del cuaderno + muestra en la landing.
+AUDIOS EN LA WEB (2026-12-04): normalizados a -16 LUFS, mono 80k → web/public/audio (lia-muestra, etapa-1-reconocer, etapa-2-recuperarte, etapa-3-recibir). Bono "Permiso para soltar" NO va público: productos/audios/finales/Bono-1-Permiso-para-soltar.mp3 (128k) para subir a Hotmart. Reproductor components/audio/ReproductorLia.tsx (preload none, estados cargando/error/terminado, barra con teclado). Landing: muestra real en la hoja 3 de "Por dentro". Páginas QR fijas noindex /escuchar/reconocer · /recuperarte · /recibir (components/audio/PaginaEtapa.tsx; rutas fijas porque los QR impresos no cambian). Capturas docs/revisiones/audios/. Sin revisor: pantallas secundarias + 1 tarjeta de la landing. tsc ✓ lint ✓ build ✓.
+PENDIENTE QR: falta el DOMINIO definitivo (no hay deploy ni dominio aún). Con él: generar QR → reemplazar los 3 recuadros "Aquí va el código QR" (etapa 1 en workbook.html; etapas 2-3 en armar.js apertura()) y cambiar "unos 4 minutos" → 2 → rearmar PDF.
+DOMINIO ELEGIDO por la dueña (2026-12-05): delucharamerecer.com (prefirió .com por confianza; falta que lo compre — Vercel US$12.03 fijo o Cloudflare ~US$11 fijo). Datos previos: RECOMENDADO delucharamerecer.com (disponible, US$12.03/año en Vercel, renovación igual; consultado hoy). Alternativas libres: refugiodelia.com, ahorarecibo.com, delucharamerecer.app (US$9.99 1er año, US$15 renovación). App vive en el mismo dominio (/app/...), QR en /escuchar/... Pendiente: que la dueña lo compre (decisión de dinero suya).
+Siguiente: dominio + deploy (62/08) → QR → login → app interna (Hoy, Mi ruta, Mi muro, Yo).
+
+## Qué es (3 líneas)
+Workbook + app web para mujeres agotadas de "poder con todo" que quieren descansar, pedir y recibir sin
+culpa. Embudo: workbook $12 (pago único) → order bump $5 → upsell app por suscripción.
+
+## Promesa central
+"De Luchar a Merecer ayuda a la mujer que lo sostiene todo a descansar, pedir y recibir sin culpa,
+sin sumar otra obligación, mediante las 3 R de Lía (Reconocer · Recuperarte · Recibir) en 1-3 minutos al día."
+
+## Reporte de validación (Sesión 1)
+- Veredicto: Viable con ajustes (mercado saturado de "merecimiento"; diferencia = app + tono anti-manifestación)
+- Referencias Hotmart: ver FICHA-MERCADO §1 (ebooks $9-14, reto 21 días $29, cursos $254-369)
+- Oportunidad: la competencia es PDF/curso + promesas esotéricas; nadie acompaña a diario con baja exigencia
+
+## Identidad de marca (de la dueña — tablero de marca = CONTRATO)
+- Protagonista: Lía, 28 años (personaje; nunca presentarla como testimonio real)
+- Paleta tablero: rosa empolvado #D8B6C4 · lavanda #B7A3C7 · champagne #C6A36A · salvia #A6AD98 · azul grisáceo #747D8A · terracota #B978SE (hex ilegible en el tablero — confirmar)
+- Paleta prompt app: crema #FAF5EE · marfil #FFFDF9 · borde #E6D8C3 · lavanda #8E7CC3/#EFEAF9 · botón ámbar #C88A2B (hover #B2761E) · texto #231F20 · check oliva #4E7A51
+- Tipografías: Playfair Display (títulos) · Montserrat (texto) · Great Vibes (solo detalles)
+- FICHA-ARTE.md: creada 2026-12-03 (tokens: crema #FAF5EE · acento ámbar tostado #8F5C0E por AA · Playfair+Montserrat+Great Vibes) — aprobación de la dueña pendiente
+
+## Avatar y venta
+- FICHA-AVATAR.md: BORRADOR, no aprobada (faltan 6+ frases VoC)
+- Resumen: mujer 30-45 que sostiene todo · dolor #1 "Estoy cansada de tener que poder con todo" ·
+  deseo #1 "descansar sin culpa" · consciencia 2 · sofisticación 4
+- Voz narradora: Lía en primera persona, de igual a igual (decidido 2026-12-03)
+
+## Estrategia de monetización (decidida 2026-12-03 — reemplaza "oferta única")
+- Entrada: Workbook "De Luchar a Merecer" (21 pasos, método 3 R) $12 + Bono 1 audio "Permiso para soltar" + Bono 2 "Cartas para mi nueva versión"
+- Order bump: Bono 3 "Frases para pedir y decir no sin culpa" $5
+- Upsell: App fundadora $7.99/mes o $39/año, 7 días gratis; garantía 14 días (verificar)
+- Puente: al final de cada capítulo, "Haz esta práctica en la app"
+- Justificación: tráfico frío de Meta sin audiencia → entrada barata en el rango del nicho ($9-14);
+  la app es hábito diario → suscripción
+- Excluido del copy: manifestación, decretos, promesas de dinero
+- Audios (2026-12-03): FASE 1 lanzamiento (8): muestra 30s landing · "Permiso para soltar" (regalo) ·
+  3 audios QR en workbook (1 por R) · 3 voces "Suelta la carga" 60s. FASE 2 (app): 21 audios "Lía te
+  acompaña" (1 por paso) + "Dormir sin culpa" 8 min. Voz: PENDIENTE decisión de la dueña.
+
+## Retención (pilar a)
+- Loop: Gatillo (noche / mañana, estado emocional) → Acción (Termómetro + micro-acto 1 min) →
+  Recompensa (mensaje de Lía según estado + flor en el Muro) → Inversión (Muro de Florecimiento crece;
+  Carta del día 1 vuelve el día 21). Test historial: el Termómetro de hoy cambia la dosis de mañana.
+- Sin rachas de castigo; si falta un día no pierde nada.
+
+## Secuencia maestra
+- Estado: Landing construida (venta del workbook). Ruta app futura: `/app` (diagnóstico → paywall → login → refugio)
+- Landing: construida y verificada 2026-12-03 — kit canónico de 10 secciones · CTA único "Quiero soltar la carga" → checkout Hotmart (env NEXT_PUBLIC_HOTMART_CHECKOUT_URL; hoy cae a #oferta)
+- DESVIACIÓN del kit: <Oferta> del kit solo modela suscripción → OfertaUnica.tsx (pago único, mismas piezas del kit, id oferta)
+- DESVIACIÓN del kit: <AppPorDentro> (marcos de celular) → CuadernoPorDentro.tsx (hojas del cuaderno con contenido real)
+- Revisor-visual: 1ª 29/40 · 13/20 · copy 14/20 → 2ª 32/40 · 15/20 · copy 16/20 · fidelidad FIEL (NO LISTA, gate 36/16). Después de la 2ª se corrigieron: texto del QR, feedback "Abriendo pago seguro…" + anti doble toque, objeción #2 en FAQ, radios, Recuperarte, conteo del precio, flor de lavanda. Falta 3ª pasada. Veredicto: docs/revisiones/landing-veredicto.md · screenshot: docs/revisiones/landing-375.png
+- Onboarding, paywall, login, app interna, servicios externos: pendientes
+
+## Workbook y bonos (decidido 2026-12-03)
+- Dueña pide mínimo 45 páginas con información de calidad. Plan: ~55 págs (intro 9 + 21 pasos × 2-3 págs + 3 aperturas + cierre 4).
+- Estructura fija de cada paso: Lía te cuenta → Lo que está pasando → Micro-práctica 1-3 min → Escríbelo aquí → Tu prueba de hoy → Frase para llevar.
+- Formato: HTML con estilos compartidos (productos/estilos-cuaderno.css + tokens-cuaderno.css) → PDF tamaño Carta con Edge headless. QR de audios = recuadro pendiente hasta tener los audios.
+- Audios: la dueña los creará con IA (dijo Suno); yo entrego los guiones/prompts cuando toque. Aviso dado: Suno hace canciones; para voz hablada conviene una herramienta de voz.
+- Bonos: Bono 2 "Cartas para mi nueva versión" (PDF) · Bono 3 order bump "Frases para pedir y decir no sin culpa" (PDF) · Bono 1 audio "Permiso para soltar" (guion).
+
+## Decisiones técnicas
+- Carpeta propia del proyecto (separada de Leval Ungate, que vive en "App 1")
+- Framework: Next.js (landing con SEO + app en el mismo proyecto) — decidido 2026-12-03
+- Lía responde con textos pre-escritos por estado (sin IA por uso en la v1)
+- Código en web/ (Next 16.5, React 19, Tailwind 4, motion, lucide) · preview: launch.json "luchar-merecer-web" puerto 3100
+- Imagen hero: recorte del tablero de marca (public/img/lia-hero.webp, 480px — baja resolución; reemplazar por original)
+
+## Pendientes del usuario
+- [ ] Aprobar la ficha de clienta ideal
+- [ ] Publicar el plan de 7 días de Facebook (con CTA en el día 7) y guardar comentarios/respuestas
+- [ ] Enviar la imagen original de Lía en alta resolución
+- [ ] Dar correo de soporte del negocio y nombre/país del titular para páginas legales
+- [ ] Confirmar en Hotmart: plazo máximo de garantía y medios de pago para suscripción
+
+## Problemas conocidos
+- Landing (veredicto revisor, BLOQUEANTES de publicación): sin enlace de checkout Hotmart (CTA cae a #oferta) · sin correo de soporte · sin prueba social real (FICHA-AVATAR en borrador) · titular legal pendiente · sin audio muestra (falta voz)
+- FICHA-MERCADO: medios de pago para suscripción por país NO verificados; garantía 14 días por confirmar
+- FICHA-AVATAR en BORRADOR: VoC 4/10
