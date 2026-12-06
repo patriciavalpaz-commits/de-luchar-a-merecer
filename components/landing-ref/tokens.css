@@ -1,0 +1,65 @@
+/* ============================================================================
+   TOKENS DE LA LANDING — extraídos 1:1 de la referencia de la dueña
+   (de-luchar-a-merecer.lovable.app, 2026-12-05). REFERENCIA = CONTRATO (16):
+   estos valores no se "mejoran". Solo viven aquí; los componentes usan var().
+   ============================================================================ */
+
+.landing-ref {
+  --l-bg: oklch(98.5% 0.008 80);
+  --l-fg: oklch(25% 0.07 330);
+  --l-card: oklch(100% 0 0);
+  --l-primary: oklch(36% 0.12 330);
+  --l-primary-fg: oklch(98% 0.01 80);
+  --l-secondary: oklch(95% 0.025 310);
+  --l-muted: oklch(95.5% 0.015 70);
+  --l-muted-fg: oklch(48% 0.04 330);
+  --l-accent-fg: oklch(25% 0.07 330);
+  --l-border: oklch(90% 0.025 310);
+  --l-gold: oklch(72% 0.12 75);
+  /* El dorado de la referencia (--l-gold) queda para íconos y texto sobre fondo oscuro.
+     Sobre fondo claro no alcanza contraste AA, así que el texto usa estas dos variantes del mismo tono: */
+  --l-gold-display: oklch(62% 0.12 70); /* titulares grandes: ≥3:1 */
+  --l-gold-text: oklch(50% 0.11 65); /* kickers y texto pequeño: ≥4.5:1 */
+  --l-gradient-gold: linear-gradient(135deg, oklch(80% 0.12 85), oklch(66% 0.13 65));
+  --l-gradient-dusk: linear-gradient(160deg, oklch(32% 0.1 320), oklch(42% 0.13 330) 60%, oklch(55% 0.12 40));
+  --l-hero-fade: linear-gradient(to bottom, color-mix(in oklab, var(--l-bg) 60%, transparent), transparent, var(--l-bg));
+  --l-shadow-soft: 0 20px 50px -20px color-mix(in oklab, var(--l-primary) 35%, transparent);
+  --l-shadow-sm: 0 1px 3px 0 rgb(60 20 50 / 0.1), 0 1px 2px -1px rgb(60 20 50 / 0.1);
+  --l-sticky-bg: color-mix(in oklab, var(--l-card) 95%, transparent);
+  /* Hairline dorado de 1px (tarjeta de oferta): relleno blanco + borde degradé. */
+  --l-hairline-oro: linear-gradient(var(--l-card), var(--l-card)) padding-box, var(--l-gradient-gold) border-box;
+  --l-gold-border: color-mix(in oklab, var(--l-gold) 40%, transparent);
+
+  --l-font-serif: var(--font-playfair), Georgia, serif;
+  --l-font-sans: var(--font-lato), 'Segoe UI', sans-serif;
+  --l-font-script: var(--font-greatvibes), cursive;
+
+  background: var(--l-bg);
+  color: var(--l-fg);
+  font-family: var(--l-font-sans);
+}
+
+.landing-ref .l-serif {
+  font-family: var(--l-font-serif);
+}
+.landing-ref .l-script {
+  font-family: var(--l-font-script);
+}
+
+@keyframes l-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.landing-ref .l-scroll {
+  scrollbar-width: none;
+}
+.landing-ref .l-scroll::-webkit-scrollbar {
+  display: none;
+}

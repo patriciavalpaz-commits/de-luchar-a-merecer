@@ -1,5 +1,17 @@
 # FICHA DE DIRECCIÓN DE ARTE — De Luchar a Merecer
 
+## LANDING — CONTRATO NUEVO (2026-12-05, manda sobre lo de abajo SOLO en la landing)
+- Referencia: la dueña armó su landing en Lovable (de-luchar-a-merecer.lovable.app) y pidió "TAL CUAL".
+  Captura: docs/revisiones/landing-referencia-375.png · tokens 1:1 en components/landing-ref/tokens.css.
+- Modo claro · fondo oklch(98.5% .008 80) · texto ciruela oscuro oklch(25% .07 330)
+- CTA = CIRUELA oklch(36% .12 330) píldora 56px (cierre: degradé dorado) · dorado oklch(72% .12 75) en
+  íconos/palabras clave (texto sobre claro: --l-gold-display 62% / --l-gold-text 50% por contraste AA)
+- Secciones alternan crema / lavanda oklch(95% .025 310) / arena oklch(95.5% .015 70); cierre y bono en
+  degradé "atardecer" ciruela→terracota · cards blancas radio 24px, chips 16px, sombra ciruela suave
+- Tipos: Playfair Display (títulos) · Lato (cuerpo, reemplaza a Montserrat en la landing) · Great Vibes
+- Emojis en los chips de ánimo: pedidos por la dueña (excepción explícita)
+- Onboarding, paywall y /escuchar siguen con el brand kit de abajo (no se tocaron).
+
 ## Referencia del usuario (CONTRATO — ver 16)
 - ¿Hay referencia?: SÍ → tablero de marca (logo, Lía, paleta, tipografías, series) + 7 publicaciones de
   Facebook + prompt de la app con hex exactos (crema/marfil/lavanda/ámbar)

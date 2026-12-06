@@ -1,9 +1,45 @@
 # VEREDICTO revisor-visual — landing
-Fecha: 2026-12-03 18:00
+Fecha: 2026-12-05 15:00
 Screenshot: docs/revisiones/landing-375.png
-Usabilidad: 29/40
+Usabilidad: 31/40
 Craft: 15/20
-Copy (si vende): 17/20
+Copy (si vende): 14/20
 Fidelidad (si hubo referencia): FIEL
 Veredicto: NO LISTA
-Top defectos: 1) [Oferta, CTA "Quiero soltar la carga" dentro de la card de precio] sin NEXT_PUBLIC_HOTMART_CHECKOUT_URL el href es "#oferta" y la persona YA está en #oferta: tocar el botón no hace nada (botón muerto en el punto de compra; los CTA del hero, Por dentro y final solo hacen scroll) → configurar el checkout real de Hotmart; BLOQUEANTE DE PUBLICACIÓN. 2) [ui.tsx useCheckoutPendiente, todos los CTA + sticky] "pendiente" solo se reinicia en pageshow: si la navegación falla (sin conexión, Hotmart lento, la persona cancela), el botón queda para siempre en "Abriendo pago seguro…" y cada toque siguiente hace preventDefault → botón muerto → reiniciar pendiente con un timeout de 8 s y escuchar el evento offline para mostrar "Sin conexión. Toca de nuevo cuando vuelva la señal". 3) [Hero.tsx, bloque de texto] motion.div con initial opacity 0 se renderiza en el servidor invisible: H1 + CTA no se ven hasta la hidratación (el landing-hero-375.png se capturó con el hero al ~30% de opacidad); en Android gama media son 1-2 s de hero vacío y LCP tardío → quitar el fade inicial del texto (initial={false}) o usar una animación CSS que no dependa de JS; dejar el fade solo en la imagen. 4) [Oferta + Por dentro hoja 3] se vende "Audio de Lía «Permiso para soltar»" y "Escucha a Lía · 4 min" con código QR, pero ESTADO.md dice que la voz está PENDIENTE y que no hay audios grabados: es una promesa de algo que hoy no existe → grabar los audios antes de publicar o sacarlos del stack y de la hoja 3. 5) [Primer viewport, franja bajo el hero + todas las secciones altas] whileInView con amount 0.2 sobre contenedores de ~900px deja bandas vacías al hacer scroll (en el primer viewport se ven ~150px de superficie muda bajo el CTA) → mover el whileInView a cada ítem o usar viewport { once: true, amount: 0.05, margin: "0px 0px -10% 0px" }. Además: "las 3 R de Lía" en el hero sin presentar quién es Lía (solo aparece en la firma final) → una línea bajo el retrato "Lía te acompaña en cada paso del cuaderno"; tokens.css --surface #F6EDE9 contradice la FICHA-ARTE (#FFFDF9) sin documentarse y las secciones "elevadas" se leen hundidas → volver a #FFFDF9 o registrar el cambio en la ficha; sin correo de soporte en el footer, FICHA-AVATAR en BORRADOR (4/10 frases) y cero prueba social; recapturar el screenshot sin la barra sticky ni el badge "N" de Next (tapan la primera tarjeta de "¿Te suena?").
+Top defectos: 1) copy sin prueba (0 testimonios, sin ancla de valor) → eje especificidad 2/4 · 2) "Conocer a Ana" saca a la compradora a un dominio externo "psicologacristiana" en plena oferta · 3) las tarjetas lavanda de beneficios parecen botones y no hacen nada · 4) "$12" sin moneda para un público LATAM · 5) faltan los hairlines degradé y la escala tiene >3 tamaños, así que craft queda a 1 punto del gate
+
+## Re-revisión (2ª pasada, tras los arreglos)
+Arreglos verificados en screenshot y en código:
+- Contraste: --l-gold-display oklch(62%) da ~3.5:1 sobre crema, ~3.2:1 sobre muted y ~3.15:1 sobre lavanda (pasa 3:1 en texto grande). --l-gold-text oklch(50%) da ~5.7:1 y ~5.3:1 (pasa 4.5:1). --l-gold quedó solo en íconos y sobre fondo oscuro. RESUELTO.
+- Barra fija: en landing-375.png ya no aparece en la primera vista y el microcopy "Pago único de $12 · Garantía de 7 días · Acceso inmediato" se lee completo. Código: IntersectionObserver, aria-hidden y tabIndex -1 cuando está oculta, focus-visible. RESUELTO.
+- Garantía junto al CTA de compra: el check "Garantía del Primer Respiro: 7 días" está bajo "Quiero mi cuaderno hoy" (landing-oferta-375.png). Sub-check PASA.
+- Movimiento: Revelar (fade+16px, 500ms, ease [0.16,1,0.3,1]), stagger de 70ms en "¿Te suena?" y en las 3 R (motion.li), $12 que cuenta en 600ms, acordeón con grid-rows a 300ms, useReducedMotion y motion-reduce. RESUELTO.
+- Chips de ánimo deseleccionables. RESUELTO.
+
+## Detalle de puntajes
+USABILIDAD 31/40: h1:3 h2:4 h3:3 h4:3 h5:3 h6:3 h7:3 h8:3 h9:3 h10:3
+CRAFT 15/20: jerarquía:3 profundidad:3 identidad:3 movimiento:3 encaje:3
+COPY 14/20: idea:3 especificidad:2 emoción:3 oferta:3 acción:3
+FIDELIDAD: FIEL (0 de 6 fallos). Los arreglos de contraste se quedaron en el mismo tono (hue 65-75) y no rompen la familia del acento.
+
+Gate de carga cognitiva: 3 fallas (no es crítico). (a) Decisión de ánimo con 5 opciones. (b) El párrafo del bono Ana ocupa ~7 líneas. (c) Las tarjetas de beneficios parecen interactivas y no hacen nada.
+CTA héroe vivo: PASA.
+Sub-checks de copy: Garantía nombrada junto al CTA de compra = PASA. Message-match = no verificable (no hay dato del anuncio).
+
+## Por qué sigue NO LISTA (lo que falta para el gate doble)
+Faltan 5 puntos en usabilidad (31/40, se pide 36), 1 en craft (15/20, se pide 16) y 2 en copy (14/20, se pide 16, con un eje en 2). Casi todo lo que queda depende de la dueña o del contrato de la referencia, no de la ejecución:
+
+### ALTA (dueña)
+1. [Copy, prueba] 0 testimonios y sin ancla de valor: eje especificidad 2/4. Mientras siga así, copy no llega a 16. → Cuando haya testimonios reales, poner 2-3 cerca de la oferta. Mientras tanto se puede sumar sin inventar nada: una página real del capítulo 2 como muestra ("mira una página por dentro") y un ancla honesta con el valor de cada pieza del stack.
+2. [Bono Ana, "Conocer a Ana"] El enlace sale a psicologacristiana.lovable.app: el dominio contradice el aviso "Ana no es una psicóloga" y es un segundo tipo de acción que fuga tráfico antes de la compra (baja h8 y el eje acción de copy). → Renombrar el dominio a uno neutral. Opcional: convertir el botón en texto y entregar el acceso a Ana después de la compra.
+
+### MEDIA (contrato de la referencia, se mantiene como nota)
+3. [Tarjetas lavanda de beneficios] Parecen botones y no hacen nada (falla del gate cognitivo). → Si la dueña acepta un ajuste mínimo: bajar el fondo al tono de --l-muted y quitar la sensación de pill tapable, sin cambiar textos ni íconos.
+4. ["$12" en oferta, hero y barra fija] Sin moneda para MX/AR/CL ("$" se lee como moneda local): riesgo de sorpresa en el checkout (h5). → "US$12" al menos en la línea "Pago único".
+5. [Craft, identidad/jerarquía] No hay hairline degradé (ancla de conversión) y la página usa >3 tamaños de texto. Es lo que separa craft de 16/20. → Un único hairline degradé dorado de 1px en el borde de la tarjeta de oferta, sin cambiar nada más.
+
+### BAJA
+6. [Bono Ana] Párrafo de ~7 líneas a 375px. → Recortarlo a 3-4 líneas.
+7. ["manifestar"] Palabra vetada en FICHA-AVATAR, usada en contraste; se mantiene por contrato. → Anotar la excepción en la ficha.
+8. [FICHA-AVATAR.md] Sigue en BORRADOR y sin aprobar. El copy no es final hasta que la dueña la apruebe.
+9. [landing-completo-375.png, ~y=6550px] A la escala de la captura completa parece verse un "$12" grande dentro o junto al bloque Ana. No lo pude confirmar a esa resolución: hay que revisar que el precio no esté duplicado (en landing-oferta-375.png se ve bien).
