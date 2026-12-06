@@ -1,7 +1,7 @@
 # ESTADO — De Luchar a Merecer
 Última actualización: 2026-12-05 | Sesión actual: 1
 
-⏸️ CHECKPOINT (2026-12-05) — Onboarding + paywall LISTOS · audios de Lía en la web (/escuchar/reconocer|recuperarte|recibir, rutas fijas para QR; el Bono mp3 NO es público, va a Hotmart) · dominio elegido delucharamerecer.com, la dueña lo está comprando (Vercel → Domains). Pantalla en curso: ninguna. Próximo: "comprado" → deploy (62/08) → 3 QR → rearmar PDF del cuaderno (cambiar "4 minutos" por 2).
+⏸️ CHECKPOINT (2026-12-05) — PUBLICADO EN https://delucharamerecer.com ✅ (www y http → 308 al apex). GitHub privado patriciavalpaz-commits/de-luchar-a-merecer (main, SHA c67d160) · Vercel team patriciavalpaz-6421s-projects, proyecto de-luchar-a-merecer (prj_OkPk1Pc5ImIJWsa0MKuzKEXCPCi7) conectado al repo (Git integration) · dominio comprado en Vercel (DNS de Vercel). Verificado en vivo: todas las rutas 200, audio suena, sin desborde, consola limpia (docs/revisiones/produccion-*.png). Pendiente 62/P8: confirmar que el próximo push despliega solo (se prueba con el commit de los QR). Sin variables de entorno aún (checkout Hotmart de la app muestra "abre muy pronto"). QR ✅ (2026-12-05): 3 QR en las aperturas de etapa del cuaderno (productos/workbook/qr/qr.json + PNG; armar.js los inserta; "Unos 2 minutos"), PDF rearmado 81 págs, los 3 QR decodificados → /escuchar/{reconocer,recuperarte,recibir} (docs/revisiones/cuaderno-qr-etapa-2.png). Garantía del cuaderno: 7 días (confirmada). Próximo: subir a Hotmart (PDF + Bono 1 mp3 + bonos 2/3) → links de pago → login → app interna.
 
 ⏸️ CHECKPOINT — Fase: PRODUCTOS PDF TERMINADOS. Workbook 81 págs (productos/workbook/De-Luchar-a-Merecer-Cuaderno.pdf) · Bono 2 Cartas 22 págs y Bono 3 Frases 15 págs (productos/bonos/*.pdf). Landing pendiente de 4ª pasada del revisor tras entregas de la dueña.
 Cómo se arman: node productos/workbook/armar.js · node productos/bonos/armar-cartas.js · node productos/bonos/armar-frases.js → HTML → PDF con Edge headless (el PDF aparece unos segundos DESPUÉS de que el comando termina: esperar/consultar el archivo). Verificar cortes copiando a web/public/_cuaderno-preview (temporal, BORRAR después) y midiendo con Playwright.
@@ -44,7 +44,7 @@ sin sumar otra obligación, mediante las 3 R de Lía (Reconocer · Recuperarte �
 - Voz narradora: Lía en primera persona, de igual a igual (decidido 2026-12-03)
 
 ## Estrategia de monetización (decidida 2026-12-03 — reemplaza "oferta única")
-- Entrada: Workbook "De Luchar a Merecer" (21 pasos, método 3 R) $12 + Bono 1 audio "Permiso para soltar" + Bono 2 "Cartas para mi nueva versión"
+- Entrada: Workbook "De Luchar a Merecer" (21 pasos, método 3 R) $12 · GARANTÍA 7 DÍAS (confirmada por la dueña 2026-12-05) + Bono 1 audio "Permiso para soltar" + Bono 2 "Cartas para mi nueva versión"
 - Order bump: Bono 3 "Frases para pedir y decir no sin culpa" $5
 - Upsell: App fundadora $7.99/mes o $39/año, 7 días gratis; garantía 14 días (verificar)
 - Puente: al final de cada capítulo, "Haz esta práctica en la app"
