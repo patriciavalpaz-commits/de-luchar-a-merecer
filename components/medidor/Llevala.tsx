@@ -29,7 +29,15 @@ function Paso({ n, children }: { n: number; children: React.ReactNode }) {
   );
 }
 
-export function Llevala({ onBorrarTodo, hayDatos }: { onBorrarTodo: () => void; hayDatos: boolean }) {
+export function Llevala({
+  onBorrarTodo,
+  onVerPresentacion,
+  hayDatos,
+}: {
+  onBorrarTodo: () => void;
+  onVerPresentacion: () => void;
+  hayDatos: boolean;
+}) {
   const [evento, setEvento] = useState<EventoInstalar | null>(null);
   const [instalada, setInstalada] = useState(yaInstalada);
   const [iphone] = useState(esIphone);
@@ -172,6 +180,14 @@ export function Llevala({ onBorrarTodo, hayDatos }: { onBorrarTodo: () => void; 
           </a>
         </div>
       </section>
+
+      <button
+        type="button"
+        onClick={onVerPresentacion}
+        className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[var(--border-sand)] bg-[var(--surface)] text-[1rem] font-bold text-[var(--brand-plum)] shadow-[0_2px_0_var(--sand-deep),var(--luz)] transition-transform duration-100 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-plum)]"
+      >
+        Ver la presentación otra vez
+      </button>
 
       {/* Borrar datos (irreversible → confirmación) */}
       {hayDatos && (

@@ -4,6 +4,7 @@
 
 export const CLAVE_MEDIDOR = 'dlam:medidor:v1';
 /** Con 5 logros el medidor se llena: pocos, para que llenarlo sea posible un día cansado. */
+export const CLAVE_PRESENTACION = 'dlam:medidor:presentacion:v1';
 export const META_DIARIA = 5;
 export const LARGO_MAXIMO_LOGRO = 60;
 

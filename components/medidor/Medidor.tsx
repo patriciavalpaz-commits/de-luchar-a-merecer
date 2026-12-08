@@ -26,8 +26,10 @@ import { Lavanda } from '@/components/app/onboarding/Lavanda';
 import { Anillo } from './Anillo';
 import { Semana } from './Semana';
 import { Llevala } from './Llevala';
+import { Presentacion } from './Presentacion';
 import {
   CLAVE_MEDIDOR,
+  CLAVE_PRESENTACION,
   DATOS_VACIOS,
   GRUPOS,
   LARGO_MAXIMO_LOGRO,
@@ -240,6 +242,22 @@ export function Medidor() {
   const [faltaTexto, setFaltaTexto] = useState(false);
   const [abiertos, setAbiertos] = useState<string[]>([]);
   const [quitado, setQuitado] = useState<{ id: string; texto: string } | null>(null);
+  // La presentación se ve sola la primera vez que abre la app.
+  const [presentacion, setPresentacion] = useState(() => {
+    try {
+      return !localStorage.getItem(CLAVE_PRESENTACION);
+    } catch {
+      return false;
+    }
+  });
+  const cerrarPresentacion = useCallback(() => {
+    setPresentacion(false);
+    try {
+      localStorage.setItem(CLAVE_PRESENTACION, '1');
+    } catch {
+      // Sin almacenamiento (ventana privada): se volverá a mostrar la próxima vez, sin más efecto.
+    }
+  }, []);
   const campoRef = useRef<HTMLInputElement>(null);
 
   // El mensaje de Lía depende de AYER, no de lo que marque ahora: se calcula una vez por día.
@@ -558,11 +576,13 @@ export function Medidor() {
 
           {vista === 'llevala' && (
             <motion.div key="llevala" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduce ? undefined : { opacity: 0 }} transition={{ duration: 0.2 }}>
-              <Llevala onBorrarTodo={borrarTodo} hayDatos={Object.keys(datos.dias).length > 0 || datos.propios.length > 0} />
+              <Llevala onVerPresentacion={() => setPresentacion(true)} onBorrarTodo={borrarTodo} hayDatos={Object.keys(datos.dias).length > 0 || datos.propios.length > 0} />
             </motion.div>
           )}
         </AnimatePresence>
       </main>
+
+      <Presentacion abierta={presentacion} onCerrar={cerrarPresentacion} />
 
       {/* Aviso para deshacer al quitar un logro propio */}
       <AnimatePresence>

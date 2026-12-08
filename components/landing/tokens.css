@@ -101,7 +101,10 @@ body {
    ============================================================================ */
 :root {
   --accent-deep: #6a430a;     /* canto inferior del botón principal */
-  --plum-deep: #3c142d;       /* canto / hundido de la opción elegida */
+  --plum-deep: #3c142d;
+  --noche: #1d0c19;          /* fondo nocturno de la presentación del medidor (casi-negro ciruela) */
+  --noche-2: #4a1d3d;        /* centro iluminado del cielo nocturno */
+  --lila-luz: #e4d8f7;       /* texto lila sobre la noche (≥7:1 sobre --noche) */       /* canto / hundido de la opción elegida */
   --sand-deep: #d6c3a6;       /* canto de opciones y tarjetas elevadas */
   --lav: #8e7cc3;
   --lav-soft: #efeaf9;

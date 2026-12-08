@@ -290,3 +290,20 @@
 .opcion-3d.logro {
   font-size: 1rem;
 }
+
+/* Entrada escalonada (presentación del medidor): sube y aparece, 50ms entre elementos */
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.entra {
+  animation: entra 0.45s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .entra {
+    animation: none;
+  }
+}
