@@ -13,6 +13,7 @@ import {
   BookOpen,
   Check,
   Feather,
+  Flower2,
   Hand,
   Heart,
   Hourglass,
@@ -214,6 +215,11 @@ const INCLUYE = [
     d: "21 pasos con las 3 R: Reconocer, Recuperarte y Recibir.",
   },
   {
+    icon: PenLine,
+    t: "Espacios para escribir tu cambio",
+    d: "Cada paso termina con una práctica fácil de soltar y recibir.",
+  },
+  {
     icon: Mail,
     t: "Bono 1 · Cartas para mi nueva versión",
     d: "Escríbele hoy a la mujer que serás en 21 pasos.",
@@ -224,9 +230,9 @@ const INCLUYE = [
     d: "Más de 50 frases listas para la familia, la pareja, el trabajo y el dinero.",
   },
   {
-    icon: PenLine,
-    t: "Espacios para escribir tu cambio",
-    d: "Cada paso termina con una práctica fácil de soltar y recibir.",
+    icon: Flower2,
+    t: "Bono 3 · Mi Medidor de Merecer",
+    d: "Tu app de bolsillo para celebrar cada día lo que sí hiciste por ti.",
   },
 ];
 
@@ -614,7 +620,7 @@ export function Landing() {
                   <p className="text-sm text-(--l-muted-fg)">
                     Lo que cuesta un par de cafés: menos de $0.60 por paso.
                   </p>
-                  <div className="mt-5 flex justify-center">
+                  <div data-oculta-barra className="mt-5 flex justify-center">
                     <Cta>Quiero mi cuaderno hoy</Cta>
                   </div>
                   <ul className="mt-4 space-y-1 text-sm text-(--l-muted-fg)">
@@ -637,6 +643,56 @@ export function Landing() {
                     ))}
                   </ul>
                 </div>
+              </div>
+            </div>
+          </Revelar>
+
+          {/* Bono 3: Mi Medidor de Merecer (app de bolsillo) */}
+          <Revelar>
+            <div className="mx-auto mt-8 grid max-w-4xl items-center gap-8 rounded-3xl border border-transparent [background:var(--l-hairline-oro)] p-6 shadow-(--l-shadow-soft) md:grid-cols-[minmax(0,1.2fr)_auto] md:p-10">
+              <div className="min-w-0">
+                <span className="inline-block rounded-full bg-(--l-gold) px-4 py-1 text-xs font-bold tracking-wide text-(--l-fg) uppercase">
+                  Bono 3 · Mi Medidor de Merecer
+                </span>
+                <h3 className="l-serif mt-4 text-2xl font-bold md:text-3xl">
+                  Celebra <span className="text-(--l-gold-display)">sin culpa</span> lo
+                  que sí hiciste hoy
+                </h3>
+                <p className="mt-3">
+                  Una app para tu celular: marcas tus <strong>pequeños logros</strong>{" "}
+                  del día, tu medidor se llena y Lía celebra contigo.
+                </p>
+                <ul className="mt-5 space-y-3">
+                  {[
+                    "Toma menos de un minuto al día",
+                    "Ves tu semana y tus días seguidos",
+                    "Se instala en tu celular, sin registrarte",
+                    "Tus logros se quedan solo contigo",
+                  ].map((t) => (
+                    <li key={t} className="flex items-start gap-3">
+                      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-(--l-muted) text-(--l-gold-text)">
+                        <Check className="size-4" aria-hidden="true" />
+                      </span>
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-5 font-semibold">
+                  Incluida en tus <span className="text-(--l-gold-text)">$12</span>, sin costo extra
+                </p>
+                <p className="mt-1 text-sm text-(--l-muted-fg)">
+                  Recibes el enlace junto con tu cuaderno.
+                </p>
+              </div>
+              <div className="l-flota order-first mx-auto w-60 shrink-0 rounded-[2.5rem] bg-(--l-fg) p-2 shadow-(--l-shadow-soft) md:order-none">
+                <Image
+                  src="/img/landing/medidor-celular.webp"
+                  alt="Pantalla de Mi Medidor de Merecer con 3 de 5 logros del día marcados y un mensaje de Lía"
+                  width={720}
+                  height={1560}
+                  sizes="224px"
+                  className="w-full rounded-[2rem]"
+                />
               </div>
             </div>
           </Revelar>

@@ -63,3 +63,22 @@
 .landing-ref .l-scroll::-webkit-scrollbar {
   display: none;
 }
+
+/* Mockup del celular del Bono 3: flota suave para que se sienta vivo */
+@keyframes l-flota {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.landing-ref .l-flota {
+  animation: l-flota 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-ref .l-flota {
+    animation: none;
+  }
+}

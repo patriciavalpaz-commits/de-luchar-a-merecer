@@ -64,14 +64,32 @@ export function MarcaHeroCta() {
 }
 
 export function BarraFija({ href, children }: { href: string; children: ReactNode }) {
-  const [visible, setVisible] = useState(false);
+  const [pasoHero, setPasoHero] = useState(false);
+  const [otroCtaEnVista, setOtroCtaEnVista] = useState(false);
   const reduce = useReducedMotion();
+  const visible = pasoHero && !otroCtaEnVista;
 
   useEffect(() => {
     const ancla = document.getElementById('fin-cta-hero');
     if (!ancla) return;
-    const io = new IntersectionObserver(([e]) => setVisible(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    const io = new IntersectionObserver(([e]) => setPasoHero(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
     io.observe(ancla);
+    return () => io.disconnect();
+  }, []);
+
+  // Si un botón de compra de la página ya está en pantalla, la barra se esconde: un solo botón a la vista.
+  useEffect(() => {
+    const botones = document.querySelectorAll('[data-oculta-barra]');
+    if (botones.length === 0) return;
+    const enVista = new Set<Element>();
+    const io = new IntersectionObserver((entradas) => {
+      for (const e of entradas) {
+        if (e.isIntersecting) enVista.add(e.target);
+        else enVista.delete(e.target);
+      }
+      setOtroCtaEnVista(enVista.size > 0);
+    }, { threshold: 0 });
+    botones.forEach((b) => io.observe(b));
     return () => io.disconnect();
   }, []);
 
