@@ -29,7 +29,6 @@ import { Llevala } from './Llevala';
 import { Presentacion } from './Presentacion';
 import {
   CLAVE_MEDIDOR,
-  CLAVE_PRESENTACION,
   DATOS_VACIOS,
   GRUPOS,
   LARGO_MAXIMO_LOGRO,
@@ -242,22 +241,9 @@ export function Medidor() {
   const [faltaTexto, setFaltaTexto] = useState(false);
   const [abiertos, setAbiertos] = useState<string[]>([]);
   const [quitado, setQuitado] = useState<{ id: string; texto: string } | null>(null);
-  // La presentación se ve sola la primera vez que abre la app.
-  const [presentacion, setPresentacion] = useState(() => {
-    try {
-      return !localStorage.getItem(CLAVE_PRESENTACION);
-    } catch {
-      return false;
-    }
-  });
-  const cerrarPresentacion = useCallback(() => {
-    setPresentacion(false);
-    try {
-      localStorage.setItem(CLAVE_PRESENTACION, '1');
-    } catch {
-      // Sin almacenamiento (ventana privada): se volverá a mostrar la próxima vez, sin más efecto.
-    }
-  }, []);
+  // La presentación sale cada vez que se abre la app (decisión de la dueña, 2026-12-08).
+  const [presentacion, setPresentacion] = useState(true);
+  const cerrarPresentacion = useCallback(() => setPresentacion(false), []);
   const campoRef = useRef<HTMLInputElement>(null);
 
   // El mensaje de Lía depende de AYER, no de lo que marque ahora: se calcula una vez por día.
