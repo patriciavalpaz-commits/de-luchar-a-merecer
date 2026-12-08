@@ -47,3 +47,8 @@
 - Modo claro DERIVADO por: referencia + avatar cansado (calma, luz de mañana)
 
 ## Idioma UI: español latino neutro (tuteo) · Fecha: 2026-12-03 · Aprobada por el usuario: tablero SÍ; tokens NO (mostrar con la landing)
+
+## Mi Medidor de Merecer (bono de bolsillo, 2026-12-07) — /medidor
+- Mismo brand kit y relieve de la app. EXCEPCIÓN registrada: el logro MARCADO queda hundido en LAVANDA (no ciruela) con check ámbar, para que el anillo siga siendo el protagonista con varios logros marcados a la vez.
+- Fotos de Lía (pedido de la dueña): banda superior lia-respira, avatar lia-esperanza en "Lía te dice", celebración con lia-libre.
+- Escala tipográfica de la pantalla Hoy: 40 (número del anillo) · 20 (title S: fecha, frase de nivel, títulos de grupo, título de Lía, "Merecer" en script) · 16 (cuerpo y acciones) · 13 (labels). Nada fuera de esos 4. El anillo es el único foco de la primera vista.

@@ -278,3 +278,15 @@
     linear-gradient(var(--relleno, var(--surface)), var(--relleno, var(--surface))) padding-box,
     linear-gradient(135deg, color-mix(in oklab, var(--accent) 70%, var(--sunset)), var(--lav)) border-box;
 }
+
+/* Logro marcado del Medidor: hundido en lavanda (más liviano que la opción ciruela, para que
+   el protagonista siga siendo el anillo) — el check ámbar marca lo hecho. */
+.opcion-3d.logro[aria-checked='true'] {
+  color: var(--brand-plum);
+  border-color: var(--lav-deep);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--lav-soft) 80%, var(--lav-deep)), var(--lav-soft));
+  box-shadow: 0 1px 0 var(--lav-deep), inset 0 2px 5px rgb(var(--tinta-rgb) / 0.14);
+}
+.opcion-3d.logro {
+  font-size: 1rem;
+}
