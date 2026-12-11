@@ -1,6 +1,6 @@
 'use client';
 
-// ENTRAR — sin contraseña: escribe el correo de su compra, le llega un código de 6 números
+// ENTRAR — sin contraseña: escribe el correo de su compra, le llega un código de 6 a 8 números
 // (y un enlace) y entra. La respuesta es la misma exista o no la cuenta (no revela quién compró).
 // Incluye desde el día 1 la ruta de rescate "compré y no me llega" (18-VENTA-HOTMART).
 
@@ -14,7 +14,9 @@ import { supabaseNavegador } from '@/lib/supabase/navegador';
 
 type Paso = 'correo' | 'codigo';
 const ESPERA_REENVIO = 60;
-const LARGO_CODIGO = 6;
+// Supabase manda códigos de 6 a 8 números según su ajuste: la app acepta ambos.
+const CODIGO_MIN = 6;
+const CODIGO_MAX = 8;
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const EASE = [0.16, 1, 0.3, 1] as const;
 const SIN_CONEXION = 'No pudimos conectarnos. Revisa tu internet y vuelve a intentarlo.';
@@ -118,8 +120,8 @@ export function Entrar({ errorEnlace }: { errorEnlace: boolean }) {
 
   async function verificar(token: string) {
     if (enviando) return;
-    if (token.length !== LARGO_CODIGO) {
-      setError(`Escribe los ${LARGO_CODIGO} números del código.`);
+    if (token.length < CODIGO_MIN) {
+      setError('Escribe todos los números del código que te llegó.');
       campoCodigo.current?.focus();
       return;
     }
@@ -145,11 +147,12 @@ export function Entrar({ errorEnlace }: { errorEnlace: boolean }) {
   }
 
   function escribirCodigo(valor: string) {
-    const solo = valor.replace(/\D/g, '').slice(0, LARGO_CODIGO);
+    const solo = valor.replace(/\D/g, '').slice(0, CODIGO_MAX);
     setCodigo(solo);
     if (error) setError(null);
-    // Al completar los 6 números (escritos o pegados) entra solo.
-    if (solo.length === LARGO_CODIGO && codigo.length !== LARGO_CODIGO) void verificar(solo);
+    // Al pegarlo completo, o al llegar al máximo, entra solo.
+    const pegado = solo.length - codigo.length > 1;
+    if ((solo.length === CODIGO_MAX || (pegado && solo.length >= CODIGO_MIN)) && codigo.length !== solo.length) void verificar(solo);
   }
 
   const errorId = paso === 'correo' ? 'correo-aviso' : 'codigo-aviso';
@@ -188,7 +191,7 @@ export function Entrar({ errorEnlace }: { errorEnlace: boolean }) {
             ) : (
               <>
                 Si <strong className="font-semibold [overflow-wrap:anywhere] text-[var(--text-primary)]">{limpio}</strong> tiene una
-                suscripción, te llegó un código de 6 números. También puedes tocar el enlace del correo.
+                suscripción, te llegó un código de números. También puedes tocar el enlace del correo.
               </>
             )}
           </p>
@@ -242,7 +245,7 @@ export function Entrar({ errorEnlace }: { errorEnlace: boolean }) {
             style={entra(3)}
           >
             <label htmlFor="codigo" className="text-[0.8125rem] font-semibold text-[var(--text-secondary)]">
-              Tu código de 6 números
+              Tu código
             </label>
             <input
               id="codigo"
@@ -250,8 +253,8 @@ export function Entrar({ errorEnlace }: { errorEnlace: boolean }) {
               inputMode="numeric"
               autoComplete="one-time-code"
               pattern="[0-9]*"
-              maxLength={LARGO_CODIGO}
-              placeholder="000000"
+              maxLength={CODIGO_MAX}
+              placeholder="••••••••"
               value={codigo}
               aria-invalid={!!error}
               aria-describedby={error ? errorId : undefined}
