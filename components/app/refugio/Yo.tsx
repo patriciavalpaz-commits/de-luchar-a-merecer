@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronRight, FileText, Pencil, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
+import { ChevronRight, FileText, Mail, Pencil, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
 import { momentoCorto, nombreVisible, type Respuestas } from '../onboarding/contenido';
 import { Contador } from './Contador';
 import { cuantosHechos, flores, minutosParaTi, type Datos } from './datos';
@@ -124,6 +124,21 @@ export function Yo({
                 Por ahora tu avance se guarda solo en este celular. Nadie más lo ve.
               </span>
             </span>
+          </li>
+          <li>
+            <a
+              href="mailto:delucharamerecer@gmail.com"
+              className="flex min-h-16 items-center gap-3 p-4 transition-colors duration-200 active:bg-[var(--surface-2)]"
+            >
+              <span className="gota" aria-hidden="true">
+                <Mail className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[1rem] font-semibold text-[var(--text-primary)]">Escríbenos</span>
+                <span className="block truncate text-[0.8125rem] text-[var(--text-secondary)]">delucharamerecer@gmail.com</span>
+              </span>
+              <ChevronRight className="size-5 text-[var(--text-tertiary)]" aria-hidden="true" />
+            </a>
           </li>
           <li>
             <Link href="/privacidad" className="flex min-h-16 items-center gap-3 p-4 transition-colors duration-200 active:bg-[var(--surface-2)]">

@@ -841,6 +841,12 @@ export function Landing() {
             Reembolsos
           </Link>
         </nav>
+        <p className="mt-2">
+          ¿Dudas? Escríbenos a{" "}
+          <a href="mailto:delucharamerecer@gmail.com" className="underline underline-offset-4">
+            delucharamerecer@gmail.com
+          </a>
+        </p>
         <p className="mt-2">© 2026 De Luchar a Merecer</p>
       </footer>
 

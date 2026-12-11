@@ -13,8 +13,7 @@ export default function Reembolsos() {
       </p>
       <h2>Cómo pedirlo</h2>
       <p>
-        Desde tu cuenta de Hotmart, en la sección de compras, o escribiéndonos al correo de soporte del pie de
-        página. El reembolso lo procesa Hotmart al mismo medio de pago que usaste.
+        Desde tu cuenta de Hotmart, en la sección de compras, o escribiéndonos a <a href="mailto:delucharamerecer@gmail.com">delucharamerecer@gmail.com</a>. El reembolso lo procesa Hotmart al mismo medio de pago que usaste.
       </p>
     </PaginaLegal>
   );

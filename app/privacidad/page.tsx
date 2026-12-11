@@ -21,8 +21,8 @@ export default function Privacidad() {
       </p>
       <h2>Tus derechos</h2>
       <p>
-        Puedes pedirnos ver, corregir o borrar tus datos en cualquier momento escribiendo al correo de soporte
-        que aparece al pie de la página.
+        Puedes pedirnos ver, corregir o borrar tus datos en cualquier momento escribiendo a
+        <a href="mailto:delucharamerecer@gmail.com">delucharamerecer@gmail.com</a>.
       </p>
       <h2>Responsable</h2>
       <p>[Nombre del titular y país — pendiente de completar por la dueña del proyecto]</p>
