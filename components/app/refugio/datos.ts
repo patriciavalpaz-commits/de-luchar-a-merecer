@@ -1,0 +1,171 @@
+// Estado de "Mi Refugio" (la app de suscripción). Hoy vive en el celular (localStorage) detrás de
+// estas funciones; cuando se conecte la cuenta, solo cambian leerDatos/guardarDatos.
+//
+// LOOP (ESTADO.md · Retención): el ánimo de HOY cambia la carta de Lía de MAÑANA; cada día que vuelve
+// suma una flor que nunca se marchita; un paso nuevo se abre por día, sin castigo si faltas.
+
+import type { AnimoId, Respuestas } from '../onboarding/contenido';
+import { claveDia, sumarDias } from '../../medidor/contenido';
+import { PASOS, type Paso } from './pasos';
+
+export const CLAVE_REFUGIO = 'dlam:refugio:v1';
+
+export type Registro = {
+  animo?: AnimoId;
+  /** Número del paso completado ese día. */
+  paso?: number;
+  /** Hizo "Suelta la carga en 60 segundos". */
+  suelta?: boolean;
+};
+
+export type Datos = {
+  /** Día en que empezó (clave AAAA-MM-DD). */
+  inicio: string;
+  /** Paso → día en que lo completó. */
+  hechos: Record<number, string>;
+  dias: Record<string, Registro>;
+};
+
+export function datosVacios(hoy: Date): Datos {
+  return { inicio: claveDia(hoy), hechos: {}, dias: {} };
+}
+
+export function leerDatos(hoy: Date): Datos {
+  try {
+    const crudo = window.localStorage.getItem(CLAVE_REFUGIO);
+    if (!crudo) return datosVacios(hoy);
+    const d = JSON.parse(crudo) as Partial<Datos>;
+    return {
+      inicio: typeof d.inicio === 'string' ? d.inicio : claveDia(hoy),
+      hechos: d.hechos && typeof d.hechos === 'object' ? d.hechos : {},
+      dias: d.dias && typeof d.dias === 'object' ? d.dias : {},
+    };
+  } catch {
+    // Datos dañados o almacenamiento bloqueado: se empieza de cero sin romper la pantalla.
+    return datosVacios(hoy);
+  }
+}
+
+/** Devuelve false si el celular no dejó guardar (ventana privada, sin espacio). */
+export function guardarDatos(d: Datos): boolean {
+  try {
+    window.localStorage.setItem(CLAVE_REFUGIO, JSON.stringify(d));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export const ETAPAS: { id: 1 | 2 | 3; nombre: string; rango: string; desde: number; hasta: number }[] = [
+  { id: 1, nombre: 'Reconocer', rango: 'pasos 1 al 7', desde: 1, hasta: 7 },
+  { id: 2, nombre: 'Recuperarte', rango: 'pasos 8 al 14', desde: 8, hasta: 14 },
+  { id: 3, nombre: 'Recibir', rango: 'pasos 15 al 21', desde: 15, hasta: 21 },
+];
+
+export function pasoPorNumero(n: number): Paso | undefined {
+  return PASOS.find((p) => p.n === n);
+}
+
+/** El siguiente paso sin hacer (o null si terminó los 21). */
+export function siguientePaso(d: Datos): Paso | null {
+  return PASOS.find((p) => !d.hechos[p.n]) ?? null;
+}
+
+/** Un paso nuevo por día: si hoy ya hizo uno, el siguiente se abre mañana. */
+export function pasoDeHoy(d: Datos, hoy: Date): { paso: Paso | null; hechoHoy: Paso | null } {
+  const k = claveDia(hoy);
+  const nHoy = d.dias[k]?.paso;
+  const hechoHoy = nHoy ? (pasoPorNumero(nHoy) ?? null) : null;
+  return { paso: hechoHoy ? null : siguientePaso(d), hechoHoy };
+}
+
+export function cuantosHechos(d: Datos): number {
+  return Object.keys(d.hechos).length;
+}
+
+/** Un día cuenta como flor si volvió e hizo algo: contó cómo estaba, hizo su paso o soltó la carga. */
+export function esFlor(r: Registro | undefined): boolean {
+  return !!r && (!!r.animo || !!r.paso || !!r.suelta);
+}
+
+export function flores(d: Datos): number {
+  return Object.values(d.dias).filter(esFlor).length;
+}
+
+/** Minutos que fueron solo para ella: los de cada paso + 1 por cada "suelta la carga". */
+export function minutosParaTi(d: Datos): number {
+  let total = 0;
+  for (const r of Object.values(d.dias)) {
+    if (r.paso) total += pasoPorNumero(r.paso)?.min ?? 0;
+    if (r.suelta) total += 1;
+  }
+  return total;
+}
+
+/** El último ánimo registrado ANTES de hoy (o el de la bienvenida si es su primer día). */
+function animoDeAntes(d: Datos, hoy: Date, r: Respuestas | null): { animo: AnimoId | null; diasAtras: number } {
+  for (let i = 1; i <= 30; i++) {
+    const a = d.dias[claveDia(sumarDias(hoy, -i))]?.animo;
+    if (a) return { animo: a, diasAtras: i };
+  }
+  return { animo: r?.animo ?? null, diasAtras: 0 };
+}
+
+const ABRE: Record<AnimoId, string> = {
+  cansada: 'me contaste que estabas cansada. Hoy no te voy a pedir más:',
+  abrumada: 'me contaste que todo te pesaba. Hoy vamos despacio:',
+  tranquila: 'llegaste en calma. Vamos a cuidarla:',
+  esperanza: 'me contaste que tenías esperanza. Hoy la regamos:',
+};
+
+const CUANDO = (diasAtras: number) =>
+  diasAtras === 1 ? 'Ayer' : diasAtras === 0 ? 'En tu bienvenida' : `Hace ${diasAtras} días`;
+
+/**
+ * La carta de Lía de hoy: depende de lo que contó ANTES (no de lo que marque ahora),
+ * de si volvió tras días sin entrar y de si ya hizo su paso.
+ */
+export function cartaDeHoy(
+  d: Datos,
+  hoy: Date,
+  r: Respuestas | null,
+): { cuerpo: string; resalta: string; cierre: string } {
+  const { paso, hechoHoy } = pasoDeHoy(d, hoy);
+  if (hechoHoy) {
+    return {
+      cuerpo: 'Ya hiciste tu paso de hoy. Lo demás puede esperar. Llévate esto:',
+      resalta: hechoHoy.frase.replace(/[.!]+$/, ''),
+      cierre: '',
+    };
+  }
+  if (!paso) {
+    return {
+      cuerpo: 'Terminaste los 21 pasos. Ya no sobrevives: ahora recibes. Puedes volver a cualquier paso cuando lo necesites,',
+      resalta: 'tu camino sigue siendo tuyo',
+      cierre: '',
+    };
+  }
+  const { animo, diasAtras } = animoDeAntes(d, hoy, r);
+  const minutos = `${paso.min} ${paso.min === 1 ? 'minuto' : 'minutos'}`;
+  const ultimoDia = Object.keys(d.dias).filter((k) => esFlor(d.dias[k])).sort().pop();
+  const volvio = ultimoDia && ultimoDia < claveDia(sumarDias(hoy, -2));
+  if (volvio) {
+    return {
+      cuerpo: 'Qué bueno verte. No perdiste nada: tu camino te esperó tal como lo dejaste. Hoy solo',
+      resalta: `${minutos} para ti`,
+      cierre: '',
+    };
+  }
+  if (animo) {
+    return {
+      cuerpo: `${CUANDO(diasAtras)} ${ABRE[animo]} solo`,
+      resalta: `${minutos} para ti`,
+      cierre: '',
+    };
+  }
+  return {
+    cuerpo: 'Bienvenida a tu refugio. Aquí nadie te pide más. Hoy solo',
+    resalta: `${minutos} para ti`,
+    cierre: '',
+  };
+}

@@ -1,0 +1,256 @@
+'use client';
+
+// HOY — la carta de Lía (lo que contó antes cambia lo de hoy) + cómo llega + su paso del día.
+
+import Image from 'next/image';
+import { motion, useReducedMotion } from 'motion/react';
+import { BatteryLow, BookOpen, ChevronRight, Lock, CloudRain, Play, Sprout, Sun, Wind, type LucideIcon } from 'lucide-react';
+import { Contador } from './Contador';
+import { Lavanda } from '../onboarding/Lavanda';
+import { ANIMOS, nombreVisible, type AnimoId, type Respuestas } from '../onboarding/contenido';
+import { claveDia, fechaLarga } from '../../medidor/contenido';
+import { cartaDeHoy, cuantosHechos, ETAPAS, flores, pasoDeHoy, siguientePaso, type Datos } from './datos';
+
+const ICONO_ANIMO: Record<AnimoId, LucideIcon> = {
+  tranquila: Sun,
+  cansada: BatteryLow,
+  abrumada: CloudRain,
+  esperanza: Sprout,
+};
+
+const GRACIAS: Record<AnimoId, string> = {
+  tranquila: 'Qué bueno. Mañana cuidamos esa calma.',
+  cansada: 'Gracias. Mañana te pido aún menos.',
+  abrumada: 'Lo anoto. Mañana vamos más despacio.',
+  esperanza: 'Me alegra. Mañana la regamos juntas.',
+};
+
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+export function Hoy({
+  datos,
+  hoy,
+  respuestas,
+  onAnimo,
+  onAbrirPaso,
+  onSuelta,
+  irA,
+}: {
+  datos: Datos;
+  hoy: Date;
+  respuestas: Respuestas | null;
+  onAnimo: (a: AnimoId) => void;
+  onAbrirPaso: (n: number) => void;
+  onSuelta: () => void;
+  irA: (v: 'ruta' | 'muro') => void;
+}) {
+  const reduce = useReducedMotion();
+  const entrada = (i: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 12 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.4, ease: EASE, delay: i * 0.06 },
+        };
+
+  const nombre = respuestas ? nombreVisible(respuestas) : 'tú';
+  const tieneNombre = nombre !== 'tú';
+  const carta = cartaDeHoy(datos, hoy, respuestas);
+  const { paso, hechoHoy } = pasoDeHoy(datos, hoy);
+  const animoHoy = datos.dias[claveDia(hoy)]?.animo;
+  const hechos = cuantosHechos(datos);
+  const nFlores = flores(datos);
+  const etapa = paso ? ETAPAS.find((e) => e.id === paso.etapa) : undefined;
+  const manana = hechoHoy ? siguientePaso(datos) : null;
+
+  return (
+    <div>
+      {/* Saludo */}
+      <motion.header className="flex items-center gap-3" {...entrada(0)}>
+        <span className="relative size-14 shrink-0 overflow-hidden rounded-full border-2 border-[var(--surface)] shadow-[var(--elev-1)]">
+          <Image src="/img/lia-retrato.webp" alt="Lía" fill sizes="56px" className="object-cover" priority />
+        </span>
+        <div className="min-w-0">
+          <p className="text-[0.8125rem] font-bold tracking-[0.14em] text-[var(--text-tertiary)] uppercase">
+            {fechaLarga(hoy)}
+          </p>
+          <h1 className="truncate font-[family-name:var(--font-display)] text-[1.5rem] leading-tight font-bold text-[var(--text-primary)]">
+            {tieneNombre ? `Hola, ${nombre}` : 'Hola'}
+          </h1>
+        </div>
+      </motion.header>
+
+      {/* La carta de Lía */}
+      <motion.article aria-label="Carta de Lía" className="tarjeta-3d relative mt-4 overflow-hidden px-6 pt-4 pb-3" {...entrada(1)}>
+        <Lavanda className="pointer-events-none absolute -right-1 -bottom-2 h-16 w-10 opacity-40" />
+        <p className="font-[family-name:var(--font-script)] text-[1.75rem] leading-tight text-[var(--brand-plum)]">
+          {tieneNombre ? `Querida ${nombre},` : 'Querida mía,'}
+        </p>
+        <p className="mt-1 font-[family-name:var(--font-display)] text-[1.0625rem] leading-normal text-[var(--text-primary)]">
+          {carta.cuerpo} <strong className="font-bold text-[var(--accent)]">{carta.resalta}</strong>
+          {carta.cierre ? ` ${carta.cierre}` : '.'}
+        </p>
+        <p className="pr-8 text-right font-[family-name:var(--font-script)] text-[1.75rem] leading-none text-[var(--brand-plum)]">Lía</p>
+      </motion.article>
+
+      {/* Termómetro: cómo llega hoy */}
+      <motion.section aria-labelledby="como-llegas" className="mt-4" {...entrada(2)}>
+        <h2 id="como-llegas" className="text-[1rem] font-bold text-[var(--text-primary)]">
+          ¿Cómo te sientes hoy?
+        </h2>
+        <div role="radiogroup" aria-labelledby="como-llegas" className="mt-2 grid grid-cols-4 gap-2">
+          {ANIMOS.map(({ id, texto }) => {
+            const Icono = ICONO_ANIMO[id];
+            const elegido = animoHoy === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={elegido}
+                onClick={() => onAnimo(id)}
+                className="tecla-3d min-h-[4.5rem]! justify-start! gap-1! py-2! px-1! text-center text-[0.8125rem]! leading-tight"
+              >
+                <Icono className={`size-5 ${elegido ? 'text-[var(--accent-on-dark)]' : 'text-[var(--lav)]'}`} aria-hidden="true" />
+                <span className="flex min-h-[2lh] items-center">{texto}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p aria-live="polite" className="mt-2 min-h-5 text-[0.8125rem] text-[var(--text-secondary)]">
+          {animoHoy ? GRACIAS[animoHoy] : 'Tu respuesta cambia la carta de mañana.'}
+        </p>
+      </motion.section>
+
+      {/* Atajos a Mi muro y Mi ruta: misma estructura (etiqueta · número · detalle) */}
+      <motion.div className="mt-4 grid grid-cols-2 gap-3" {...entrada(3)}>
+        {[
+          {
+            id: 'muro' as const,
+            etiqueta: 'Mi muro',
+            valor: nFlores,
+            unidad: nFlores === 1 ? 'flor' : 'flores',
+            vacio: 'Tu primera flor nace hoy',
+            detalle: (
+              <span className="flex h-6 items-end gap-1" aria-hidden="true">
+                {nFlores > 0 ? (
+                  Array.from({ length: Math.min(6, nFlores) }, (_, i) => <Lavanda key={i} crece={!reduce} retraso={0.3 + i * 0.06} className="h-6 w-3" />)
+                ) : (
+                  <Lavanda className="h-6 w-3 opacity-40" />
+                )}
+              </span>
+            ),
+          },
+          {
+            id: 'ruta' as const,
+            etiqueta: 'Mi ruta',
+            valor: hechos,
+            unidad: 'de 21 pasos',
+            vacio: 'Empiezas hoy con el paso 1',
+            detalle: (
+              <span className="flex h-6 items-center" aria-hidden="true">
+                <span className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-2)] shadow-[inset_0_1px_2px_rgb(var(--tinta-rgb)/0.15)]">
+                  <motion.span
+                    className="block h-full rounded-full bg-[linear-gradient(90deg,var(--lav),var(--brand-plum))]"
+                    initial={{ width: reduce ? `${(hechos / 21) * 100}%` : 0 }}
+                    animate={{ width: `${(hechos / 21) * 100}%` }}
+                    transition={{ duration: 0.8, ease: EASE, delay: 0.3 }}
+                  />
+                </span>
+              </span>
+            ),
+          },
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => irA(t.id)}
+            className="tarjeta-3d flex flex-col gap-1 px-4 py-3 text-left transition-transform duration-100 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-plum)]"
+          >
+            <span className="flex w-full items-center justify-between text-[0.8125rem] font-semibold text-[var(--text-secondary)]">
+              {t.etiqueta}
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </span>
+            {t.valor > 0 ? (
+              <span className="text-[0.875rem] text-[var(--text-secondary)]">
+                <strong className="font-[family-name:var(--font-display)] text-[1.25rem] text-[var(--brand-plum)] tabular-nums">
+                  <Contador valor={t.valor} />
+                </strong>{' '}
+                {t.unidad}
+              </span>
+            ) : (
+              <span className="text-[0.875rem] leading-snug font-semibold text-[var(--brand-plum)]">{t.vacio}</span>
+            )}
+            {t.detalle}
+          </button>
+        ))}
+      </motion.div>
+
+      {/* El paso de hoy (informativo: la acción vive en el botón principal) */}
+      {paso && (
+        <motion.div className="tarjeta-3d mt-3 flex w-full items-center gap-3 px-4 py-3" {...entrada(4)}>
+          <span className="gota gota-ambar" aria-hidden="true">
+            <Wind className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[0.8125rem] font-semibold text-[var(--text-tertiary)]">
+              Paso {paso.n} · {etapa?.nombre}
+            </span>
+            <span className="line-clamp-2 text-[1rem] leading-snug font-bold text-[var(--text-primary)]">
+              {paso.titulo}
+            </span>
+          </span>
+          <span className="shrink-0 rounded-full bg-[var(--lav-soft)] px-3 py-1 text-[0.8125rem] font-bold text-[var(--brand-plum)]">
+            {paso.min} min
+          </span>
+        </motion.div>
+      )}
+
+      {/* Acción principal */}
+      <motion.div className="mt-4" {...entrada(5)}>
+        {paso ? (
+          <button type="button" onClick={() => onAbrirPaso(paso.n)} className="btn-3d">
+            <span className="play" aria-hidden="true">
+              <Play className="size-3.5 fill-current" />
+            </span>
+            Empezar mis {paso.min} {paso.min === 1 ? 'minuto' : 'minutos'}
+          </button>
+        ) : (
+          <button type="button" onClick={onSuelta} className="btn-3d">
+            <span className="play" aria-hidden="true">
+              <Wind className="size-3.5" />
+            </span>
+            Soltar la carga en 60 segundos
+          </button>
+        )}
+        {paso ? (
+          <button type="button" onClick={onSuelta} className="btn-suave mt-2 text-[1rem]!">
+            <Wind className="size-4" aria-hidden="true" />O suelta la carga en 60 segundos
+          </button>
+        ) : (
+          !hechoHoy && (
+            <p className="mt-3 text-center text-[0.8125rem] text-[var(--text-secondary)]">Puedes repasar cualquier paso en Mi ruta.</p>
+          )
+        )}
+        {!paso && hechoHoy && (
+          <button type="button" onClick={() => onAbrirPaso(hechoHoy.n)} className="btn-suave mt-2 text-[1rem]!">
+            <BookOpen className="size-4" aria-hidden="true" />
+            Volver a leer mi paso de hoy
+          </button>
+        )}
+        {manana && (
+          <div className="mt-2 flex items-center gap-3 rounded-[1.25rem] border border-[var(--border-sand)] bg-[var(--surface-2)] px-4 py-3 shadow-[inset_0_2px_6px_rgb(var(--tinta-rgb)/0.08)]">
+            <span className="gota" aria-hidden="true">
+              <Lock className="size-4" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[0.8125rem] font-semibold text-[var(--text-tertiary)]">Se abre mañana, sin apuro · Paso {manana.n}</span>
+              <span className="line-clamp-2 text-[1rem] leading-snug font-bold text-[var(--text-secondary)]">{manana.titulo}</span>
+            </span>
+          </div>
+        )}
+      </motion.div>
+    </div>
+  );
+}
