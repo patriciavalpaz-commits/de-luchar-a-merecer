@@ -1,10 +1,11 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import type { Usuario } from './nube';
 
-// El refugio lee el avance guardado en el celular, así que se dibuja solo en el navegador.
+// El refugio lee el avance guardado en el celular (y lo sincroniza con su cuenta), así que se dibuja solo en el navegador.
 // Mientras carga se ve un esqueleto con la forma de "Hoy" (nunca un spinner).
-function Esqueleto() {
+export function Esqueleto() {
   return (
     <main className="app-fondo min-h-dvh px-4 pt-6" aria-busy="true" aria-label="Abriendo tu refugio">
       <div className="mx-auto max-w-md animate-pulse motion-reduce:animate-none">
@@ -32,6 +33,6 @@ const Refugio = dynamic(() => import('./Refugio').then((m) => m.Refugio), {
   loading: () => <Esqueleto />,
 });
 
-export function RefugioCliente() {
-  return <Refugio />;
+export function RefugioCliente({ usuario }: { usuario: Usuario }) {
+  return <Refugio usuario={usuario} />;
 }

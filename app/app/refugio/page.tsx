@@ -1,15 +1,28 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { RefugioCliente } from '@/components/app/refugio/RefugioCliente';
+import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
+import { Esqueleto, RefugioCliente } from '@/components/app/refugio/RefugioCliente';
+import { SinAcceso } from '@/components/app/entrar/SinAcceso';
+import { sesionYAcceso } from '@/lib/supabase/servidor';
 
 export const metadata: Metadata = {
   title: 'Mi Refugio — De Luchar a Merecer',
   robots: { index: false },
 };
 
-// Cerrada en producción hasta que existan el inicio de sesión y la puerta de pago
-// (si no, cualquiera con el enlace la usaría gratis). Se abre con REFUGIO_ABIERTO=1.
+// La puerta se decide EN EL SERVIDOR: sin sesión → entrar; sin suscripción vigente → aviso con
+// el camino para activarla. El contenido de la app solo se envía a quien tiene acceso.
+async function Puerta() {
+  const sesion = await sesionYAcceso();
+  if (!sesion) redirect('/app/entrar');
+  if (!sesion.acceso?.con_acceso) return <SinAcceso email={sesion.email} estado={sesion.acceso?.estado ?? null} />;
+  return <RefugioCliente usuario={{ id: sesion.id, email: sesion.email }} />;
+}
+
 export default function RefugioPage() {
-  if (process.env.NODE_ENV === 'production' && process.env.REFUGIO_ABIERTO !== '1') notFound();
-  return <RefugioCliente />;
+  return (
+    <Suspense fallback={<Esqueleto />}>
+      <Puerta />
+    </Suspense>
+  );
 }

@@ -89,6 +89,13 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Botones en espera (enviando, contando para reenviar): se ven inactivos y lo dicen */
+.btn-suave[aria-disabled='true'],
+.btn-3d[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Opción de respuesta (ancho completo): elevada → elegida queda hundida en ciruela */
 .opcion-3d {
   display: flex;
@@ -232,6 +239,13 @@
   box-shadow: inset 0 2px 4px rgb(var(--tinta-rgb) / 0.12), 0 0 0 3px color-mix(in oklab, var(--accent) 20%, transparent);
 }
 
+/* Campo con error: borde y halo rojos, también con foco (nunca el ámbar de "todo bien") */
+.campo-3d[aria-invalid='true'],
+.campo-3d[aria-invalid='true']:focus {
+  border-color: var(--error);
+  box-shadow: inset 0 2px 4px rgb(var(--tinta-rgb) / 0.12), 0 0 0 3px color-mix(in oklab, var(--error) 18%, transparent);
+}
+
 /* Barra de progreso del onboarding: riel hundido + relleno en relieve */
 .progreso-3d {
   height: 8px;
@@ -300,7 +314,7 @@
 }
 .entra {
   animation: entra 0.45s var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 50ms);
+  animation-delay: calc(var(--i, 0) * var(--paso-entrada, 50ms));
 }
 @media (prefers-reduced-motion: reduce) {
   .entra {

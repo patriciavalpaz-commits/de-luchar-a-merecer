@@ -7,10 +7,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useRouter } from 'next/navigation';
 import { Flower, Home, Map, UserRound, WifiOff, type LucideIcon } from 'lucide-react';
-import { leerRespuestas, type AnimoId, type Respuestas } from '../onboarding/contenido';
+import { CLAVE_BIENVENIDA, leerRespuestas, type AnimoId, type Respuestas } from '../onboarding/contenido';
 import { claveDia } from '../../medidor/contenido';
-import { CLAVE_REFUGIO, guardarDatos, leerDatos, pasoPorNumero, type Datos } from './datos';
+import { claveDe, guardarDatos, leerDatos, mezclarDatos, normalizar, pasoPorNumero, type Datos } from './datos';
+import { borrarNube, cerrarSesion, leerNube, subirNube, type Usuario } from './nube';
 import { Hoy } from './Hoy';
 import { Ruta } from './Ruta';
 import { Muro } from './Muro';
@@ -53,6 +55,18 @@ function useHoy(): Date {
   return hoy;
 }
 
+/** Guarda la bienvenida en el celular (mismo formato que el onboarding). */
+function guardarBienvenidaLocal(r: Respuestas): boolean {
+  try {
+    const crudo = window.localStorage.getItem(CLAVE_BIENVENIDA);
+    const g = crudo ? (JSON.parse(crudo) as Record<string, unknown>) : {};
+    window.localStorage.setItem(CLAVE_BIENVENIDA, JSON.stringify({ ...g, r }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function useEnLinea(): boolean {
   const [enLinea, setEnLinea] = useState(() => navigator.onLine);
   useEffect(() => {
@@ -68,12 +82,14 @@ function useEnLinea(): boolean {
   return enLinea;
 }
 
-export function Refugio() {
+export function Refugio({ usuario }: { usuario: Usuario }) {
   const reduce = useReducedMotion();
   const hoy = useHoy();
   const enLinea = useEnLinea();
   const [respuestas, setRespuestas] = useState<Respuestas | null>(leerRespuestas);
-  const [datos, setDatos] = useState<Datos>(() => leerDatos(hoy));
+  const router = useRouter();
+  const clave = claveDe(usuario.id);
+  const [datos, setDatos] = useState<Datos>(() => leerDatos(hoy, clave));
   const [errorGuardar, setErrorGuardar] = useState(false);
   const [vista, setVista] = useState<Vista>(vistaDeLaDireccion);
   const [pasoAbierto, setPasoAbierto] = useState<number | null>(null);
@@ -81,12 +97,92 @@ export function Refugio() {
   const [celebrar, setCelebrar] = useState<number | null>(null);
 
   const datosRef = useRef(datos);
-  const actualizar = useCallback((cambio: (d: Datos) => Datos) => {
-    const sig = cambio(datosRef.current);
-    datosRef.current = sig;
-    setDatos(sig);
-    setErrorGuardar(!guardarDatos(sig));
-  }, []);
+
+  // ── Copia en la cuenta: el celular guarda primero; la nube recibe la copia poco después ──
+  const sincronizado = useRef(false);
+  const pendiente = useRef(false);
+  const temporizador = useRef<number | undefined>(undefined);
+  const subir = useCallback(async () => {
+    if (!sincronizado.current) return;
+    pendiente.current = !(await subirNube(usuario.id, datosRef.current));
+  }, [usuario.id]);
+  const programarSubida = useCallback(() => {
+    pendiente.current = true;
+    window.clearTimeout(temporizador.current);
+    temporizador.current = window.setTimeout(subir, 800);
+  }, [subir]);
+
+  // Al abrir: junta lo del celular con lo de la cuenta (nada se pierde) y deja ambos iguales.
+  useEffect(() => {
+    let vivo = true;
+    leerNube(usuario.id)
+      .then(async (nube) => {
+        if (!vivo) return;
+        const remota = nube?.datos ? normalizar(nube.datos, new Date()) : null;
+        const unidos = remota ? mezclarDatos(datosRef.current, remota) : datosRef.current;
+        datosRef.current = unidos;
+        setDatos(unidos);
+        guardarDatos(unidos, clave);
+        let bienvenida: Respuestas | undefined;
+        if (nube?.bienvenida) {
+          guardarBienvenidaLocal(nube.bienvenida);
+          setRespuestas(leerRespuestas() ?? nube.bienvenida);
+        } else {
+          bienvenida = leerRespuestas() ?? undefined;
+        }
+        sincronizado.current = true;
+        pendiente.current = !(await subirNube(usuario.id, unidos, bienvenida));
+      })
+      .catch(() => {
+        // Sin conexión al abrir: sigue con lo del celular y reintenta al volver la conexión.
+        pendiente.current = true;
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [usuario.id, clave]);
+
+  // Si quedó algo sin subir, se reintenta al volver internet o al salir de la app.
+  useEffect(() => {
+    const reintentar = () => {
+      if (!pendiente.current) return;
+      if (!sincronizado.current) {
+        leerNube(usuario.id)
+          .then((nube) => {
+            const remota = nube?.datos ? normalizar(nube.datos, new Date()) : null;
+            const unidos = remota ? mezclarDatos(datosRef.current, remota) : datosRef.current;
+            datosRef.current = unidos;
+            setDatos(unidos);
+            guardarDatos(unidos, clave);
+            sincronizado.current = true;
+            return subir();
+          })
+          .catch(() => undefined);
+        return;
+      }
+      void subir();
+    };
+    const alOcultar = () => {
+      if (document.visibilityState === 'hidden') reintentar();
+    };
+    window.addEventListener('online', reintentar);
+    document.addEventListener('visibilitychange', alOcultar);
+    return () => {
+      window.removeEventListener('online', reintentar);
+      document.removeEventListener('visibilitychange', alOcultar);
+    };
+  }, [usuario.id, clave, subir]);
+
+  const actualizar = useCallback(
+    (cambio: (d: Datos) => Datos) => {
+      const sig = cambio(datosRef.current);
+      datosRef.current = sig;
+      setDatos(sig);
+      setErrorGuardar(!guardarDatos(sig, clave));
+      programarSubida();
+    },
+    [clave, programarSubida],
+  );
 
   useEffect(() => {
     const alCambiar = () => setVista(vistaDeLaDireccion());
@@ -136,25 +232,30 @@ export function Refugio() {
   const cambiarNombre = (nombre: string) => {
     const r = { ...(respuestas ?? leerRespuestas() ?? { nombre: '', dolor: null, dolorPropio: '', intento: null, animo: null, momento: null, practicaHecha: false }), nombre };
     setRespuestas(r);
-    try {
-      const crudo = window.localStorage.getItem('dlam:bienvenida:v1');
-      const g = crudo ? (JSON.parse(crudo) as Record<string, unknown>) : {};
-      window.localStorage.setItem('dlam:bienvenida:v1', JSON.stringify({ ...g, r }));
-    } catch {
-      setErrorGuardar(true);
-    }
+    if (!guardarBienvenidaLocal(r)) setErrorGuardar(true);
+    void subirNube(usuario.id, datosRef.current, r);
   };
 
   const borrarTodo = () => {
     try {
-      window.localStorage.removeItem(CLAVE_REFUGIO);
+      window.localStorage.removeItem(clave);
     } catch {
       // Si no se puede borrar del celular, igual se limpia la pantalla.
     }
     const vacio = { inicio: claveHoy, hechos: {}, dias: {} };
     datosRef.current = vacio;
     setDatos(vacio);
+    window.clearTimeout(temporizador.current);
+    void borrarNube(usuario.id).then((ok) => {
+      if (!ok) programarSubida();
+    });
     cambiarVista('hoy');
+  };
+
+  const salir = async () => {
+    if (pendiente.current) await subir();
+    await cerrarSesion();
+    router.replace('/app/entrar');
   };
 
   const paso = pasoAbierto ? pasoPorNumero(pasoAbierto) : undefined;
@@ -197,7 +298,15 @@ export function Refugio() {
             {vista === 'ruta' && <Ruta datos={datos} hoy={hoy} onAbrirPaso={setPasoAbierto} />}
             {vista === 'muro' && <Muro datos={datos} hoy={hoy} />}
             {vista === 'yo' && (
-              <Yo datos={datos} hoy={hoy} respuestas={respuestas} onNombre={cambiarNombre} onBorrarTodo={borrarTodo} />
+              <Yo
+                datos={datos}
+                hoy={hoy}
+                respuestas={respuestas}
+                email={usuario.email}
+                onNombre={cambiarNombre}
+                onBorrarTodo={borrarTodo}
+                onCerrarSesion={salir}
+              />
             )}
           </motion.div>
         </AnimatePresence>

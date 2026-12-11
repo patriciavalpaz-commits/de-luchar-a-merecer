@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronRight, FileText, Mail, Pencil, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
+import { ChevronRight, FileText, LogOut, Mail, Pencil, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
 import { momentoCorto, nombreVisible, type Respuestas } from '../onboarding/contenido';
 import { Contador } from './Contador';
 import { cuantosHechos, flores, minutosParaTi, type Datos } from './datos';
@@ -13,19 +13,24 @@ import { cuantosHechos, flores, minutosParaTi, type Datos } from './datos';
 export function Yo({
   datos,
   respuestas,
+  email,
   onNombre,
   onBorrarTodo,
+  onCerrarSesion,
 }: {
   datos: Datos;
   hoy: Date;
   respuestas: Respuestas | null;
   onNombre: (n: string) => void;
+  email: string;
   onBorrarTodo: () => void;
+  onCerrarSesion: () => Promise<void>;
 }) {
   const nombre = respuestas ? nombreVisible(respuestas) : 'tú';
   const [editando, setEditando] = useState(false);
   const [borrador, setBorrador] = useState(nombre === 'tú' ? '' : nombre);
   const [confirmar, setConfirmar] = useState(false);
+  const [saliendo, setSaliendo] = useState(false);
   const [a, m, d] = datos.inicio.split('-').map(Number);
   const desde = new Date(a, m - 1, d).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
   const limpio = borrador.trim().slice(0, 30);
@@ -121,7 +126,7 @@ export function Yo({
             <span className="min-w-0 flex-1">
               <span className="block text-[1rem] font-semibold text-[var(--text-primary)]">Lo que escribes es tuyo</span>
               <span className="block text-[0.8125rem] text-[var(--text-secondary)]">
-                Por ahora tu avance se guarda solo en este celular. Nadie más lo ve.
+                Tu avance se guarda en tu cuenta. Nadie más lo ve.
               </span>
             </span>
           </li>
@@ -149,6 +154,27 @@ export function Yo({
               <ChevronRight className="size-5 text-[var(--text-tertiary)]" aria-hidden="true" />
             </Link>
           </li>
+          <li>
+            <button
+              type="button"
+              aria-disabled={saliendo}
+              onClick={async () => {
+                if (saliendo) return;
+                setSaliendo(true);
+                await onCerrarSesion();
+              }}
+              className="flex min-h-16 w-full items-center gap-3 p-4 text-left transition-colors duration-200 active:bg-[var(--surface-2)]"
+            >
+              <span className="gota" aria-hidden="true">
+                <LogOut className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[1rem] font-semibold text-[var(--text-primary)]">{saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}</span>
+                <span className="block truncate text-[0.8125rem] text-[var(--text-secondary)]">{email}</span>
+              </span>
+              <ChevronRight className="size-5 text-[var(--text-tertiary)]" aria-hidden="true" />
+            </button>
+          </li>
         </ul>
       </section>
 
@@ -162,7 +188,7 @@ export function Yo({
               ¿Borrar tu camino y tu muro?
             </p>
             <p className="mt-1 text-[0.875rem] text-[var(--text-secondary)]">
-              Se borran tus pasos hechos, tus flores y tus minutos de este celular. No se puede deshacer.
+              Se borran tus pasos hechos, tus flores y tus minutos, en este celular y en tu cuenta. No se puede deshacer.
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button type="button" className="btn-suave" onClick={() => setConfirmar(false)}>
@@ -183,7 +209,7 @@ export function Yo({
         ) : (
           <button type="button" onClick={() => setConfirmar(true)} className="btn-suave text-[var(--error)]!">
             <Trash2 className="size-4" aria-hidden="true" />
-            Borrar mis datos de este celular
+            Borrar mi avance
           </button>
         )}
       </section>

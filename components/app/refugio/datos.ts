@@ -1,5 +1,5 @@
-// Estado de "Mi Refugio" (la app de suscripción). Hoy vive en el celular (localStorage) detrás de
-// estas funciones; cuando se conecte la cuenta, solo cambian leerDatos/guardarDatos.
+// Estado de "Mi Refugio" (la app de suscripción). Vive en el celular (localStorage, una clave por
+// cuenta) y se sincroniza con su cuenta en Supabase (nube.ts): funciona aun sin conexión.
 //
 // LOOP (ESTADO.md · Retención): el ánimo de HOY cambia la carta de Lía de MAÑANA; cada día que vuelve
 // suma una flor que nunca se marchita; un paso nuevo se abre por día, sin castigo si faltas.
@@ -30,16 +30,24 @@ export function datosVacios(hoy: Date): Datos {
   return { inicio: claveDia(hoy), hechos: {}, dias: {} };
 }
 
-export function leerDatos(hoy: Date): Datos {
+/** La clave local de cada cuenta: dos personas en el mismo celular no se mezclan. */
+export function claveDe(userId: string) {
+  return `${CLAVE_REFUGIO}:${userId}`;
+}
+
+export function normalizar(d: Partial<Datos> | null | undefined, hoy: Date): Datos {
+  return {
+    inicio: typeof d?.inicio === 'string' ? d.inicio : claveDia(hoy),
+    hechos: d?.hechos && typeof d.hechos === 'object' ? d.hechos : {},
+    dias: d?.dias && typeof d.dias === 'object' ? d.dias : {},
+  };
+}
+
+export function leerDatos(hoy: Date, clave: string): Datos {
   try {
-    const crudo = window.localStorage.getItem(CLAVE_REFUGIO);
+    const crudo = window.localStorage.getItem(clave);
     if (!crudo) return datosVacios(hoy);
-    const d = JSON.parse(crudo) as Partial<Datos>;
-    return {
-      inicio: typeof d.inicio === 'string' ? d.inicio : claveDia(hoy),
-      hechos: d.hechos && typeof d.hechos === 'object' ? d.hechos : {},
-      dias: d.dias && typeof d.dias === 'object' ? d.dias : {},
-    };
+    return normalizar(JSON.parse(crudo) as Partial<Datos>, hoy);
   } catch {
     // Datos dañados o almacenamiento bloqueado: se empieza de cero sin romper la pantalla.
     return datosVacios(hoy);
@@ -47,13 +55,29 @@ export function leerDatos(hoy: Date): Datos {
 }
 
 /** Devuelve false si el celular no dejó guardar (ventana privada, sin espacio). */
-export function guardarDatos(d: Datos): boolean {
+export function guardarDatos(d: Datos, clave: string): boolean {
   try {
-    window.localStorage.setItem(CLAVE_REFUGIO, JSON.stringify(d));
+    window.localStorage.setItem(clave, JSON.stringify(d));
     return true;
   } catch {
     return false;
   }
+}
+
+/**
+ * Junta lo del celular con lo de la cuenta (p. ej. usó la app sin conexión o en otro celular).
+ * Nada se pierde: el inicio más antiguo, todos los pasos hechos (con su primera fecha) y, por día,
+ * lo registrado en cualquiera de los dos.
+ */
+export function mezclarDatos(a: Datos, b: Datos): Datos {
+  const hechos: Record<number, string> = { ...b.hechos };
+  for (const [n, dia] of Object.entries(a.hechos)) {
+    const k = Number(n);
+    hechos[k] = hechos[k] && hechos[k] < dia ? hechos[k] : dia;
+  }
+  const dias: Record<string, Registro> = { ...b.dias };
+  for (const [k, r] of Object.entries(a.dias)) dias[k] = { ...dias[k], ...r };
+  return { inicio: a.inicio < b.inicio ? a.inicio : b.inicio, hechos, dias };
 }
 
 export const ETAPAS: { id: 1 | 2 | 3; nombre: string; rango: string; desde: number; hasta: number }[] = [

@@ -1,0 +1,15 @@
+<!-- Plantilla del correo "Magic Link" de Supabase (Authentication → Emails → Magic Link).
+     Asunto sugerido: Tu código para entrar a Mi Refugio
+     Lleva el CÓDIGO (se escribe en la app) y el ENLACE (funciona aunque se abra en otro navegador). -->
+<div style="margin:0;padding:24px 16px;background:#f7f1ea;font-family:Helvetica,Arial,sans-serif;color:#2b2026;">
+  <div style="max-width:440px;margin:0 auto;background:#fffdf9;border:1px solid #eadfce;border-radius:20px;padding:32px 24px;text-align:center;">
+    <p style="margin:0 0 8px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#7a6a72;">Mi Refugio</p>
+    <h1 style="margin:0 0 12px;font-family:Georgia,serif;font-size:26px;line-height:1.25;color:#2b2026;">Tu código para entrar</h1>
+    <p style="margin:0 0 24px;font-size:16px;line-height:1.5;color:#5c4d55;">Escríbelo en la app. Vence en una hora y sirve una sola vez.</p>
+    <p style="margin:0 0 24px;font-size:34px;font-weight:bold;letter-spacing:10px;color:#5b2a4a;">{{ .Token }}</p>
+    <p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#5c4d55;">¿Prefieres no escribirlo? Toca aquí:</p>
+    <a href="{{ .SiteURL }}/app/entrar/confirmar?token_hash={{ .TokenHash }}&type=email"
+       style="display:inline-block;padding:14px 28px;border-radius:999px;background:#8a5a1f;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none;">Entrar a mi refugio</a>
+    <p style="margin:24px 0 0;font-size:13px;line-height:1.5;color:#7a6a72;">Si no pediste este código, ignora este correo: nadie puede entrar sin él.<br>¿Dudas? Escríbenos a delucharamerecer@gmail.com</p>
+  </div>
+</div>
