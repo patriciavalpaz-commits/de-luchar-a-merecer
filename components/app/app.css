@@ -338,3 +338,23 @@
   border-radius: 999px;
   background: linear-gradient(90deg, transparent, var(--accent), transparent);
 }
+
+/* Fondo de pantalla: el celular en miniatura que muestra la vista previa */
+.fondo-marco {
+  border-radius: 28px;
+  transition: width 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  border: 6px solid var(--text-primary);
+  background: var(--surface-2);
+  box-shadow: var(--elev-2), 0 24px 48px -24px color-mix(in oklab, var(--brand-plum) 45%, transparent);
+}
+.fondo-cargando {
+  background: linear-gradient(110deg, var(--surface-2) 30%, var(--surface) 50%, var(--surface-2) 70%);
+  background-size: 200% 100%;
+  animation: fondo-brillo 1.2s ease-in-out infinite;
+}
+@keyframes fondo-brillo {
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fondo-cargando { animation: none; }
+}

@@ -6,17 +6,18 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, Heart, Mic, PenLine, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Download, Heart, ImageDown, Loader2, Mic, PenLine, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 import { Capa } from './Capa';
 import { Lavanda } from '../onboarding/Lavanda';
 import type { PermisoDeHoy } from './permisos';
+import { ALTO, ANCHO, generarFondo, guardarFondo } from './fondo';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const LARGO_MIN = 8;
 const LARGO_MAX = 160;
 const INICIOS = ['Hoy me permito ', 'Merezco ', 'Ya no tengo que '];
 
-type Vista = 'hoy' | 'mios' | 'escribir';
+type Vista = 'hoy' | 'mios' | 'escribir' | 'fondo';
 
 /** Entrada escalonada: cada bloque aparece 70 ms después del anterior. */
 function useAparece() {
@@ -91,7 +92,6 @@ function VistaHoy({
   cuantos,
   acciones,
   irA,
-  onCerrar,
 }: {
   permiso: PermisoDeHoy;
   nombre: string;
@@ -100,7 +100,6 @@ function VistaHoy({
   cuantos: number;
   acciones: AccionesPermiso;
   irA: (v: Vista) => void;
-  onCerrar: () => void;
 }) {
   const reduce = useReducedMotion();
   const aparece = useAparece();
@@ -142,8 +141,11 @@ function VistaHoy({
                 </button>
               </div>
             </div>
-            <button type="button" className="btn-3d mt-4" onClick={onCerrar}>
-              Volver a mi refugio
+            <button type="button" className="btn-3d mt-4" onClick={() => irA('fondo')}>
+              <span className="play" aria-hidden="true">
+                <ImageDown className="size-3.5" />
+              </span>
+              Llévalo de fondo de pantalla
             </button>
           </motion.div>
         ) : (
@@ -170,8 +172,8 @@ function VistaHoy({
         )}
       </AnimatePresence>
 
-      <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-        <button type="button" className="btn-suave w-auto! justify-self-end px-2" aria-pressed={guardado} onClick={() => acciones.onGuardar(permiso.id)}>
+      <div className="mt-2 flex items-center justify-center gap-4">
+        <button type="button" className="btn-suave w-auto! px-2" aria-pressed={guardado} onClick={() => acciones.onGuardar(permiso.id)}>
           <motion.span
             key={guardado ? 'si' : 'no'}
             className="flex"
@@ -181,10 +183,10 @@ function VistaHoy({
           >
             <Heart className={`size-4 ${guardado ? 'fill-[var(--brand-plum)] text-[var(--brand-plum)]' : ''}`} aria-hidden="true" />
           </motion.span>
-          {guardado ? 'Guardado' : 'Guardar'}
+          {guardado ? 'En favoritos' : 'Favorito'}
         </button>
         <span className="h-6 w-px bg-[var(--border-sand)]" aria-hidden="true" />
-        <button type="button" className="btn-suave w-auto! justify-self-start px-2" onClick={() => irA('escribir')}>
+        <button type="button" className="btn-suave w-auto! px-2" onClick={() => irA('escribir')}>
           <PenLine className="size-4" aria-hidden="true" />
           Escribir el mío
         </button>
@@ -195,8 +197,187 @@ function VistaHoy({
         onClick={() => irA('mios')}
         className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 text-[0.875rem] font-semibold text-[var(--brand-plum)] underline underline-offset-4"
       >
-        Mis permisos guardados{cuantos > 0 ? ` · ${cuantos}` : ''}
+        Mis permisos{cuantos > 0 ? ` · ${cuantos}` : ''}
       </button>
+      </motion.div>
+    </div>
+  );
+}
+
+type EstadoFondo = 'creando' | 'lista' | 'error';
+
+function VistaFondo({ permiso, nombre }: { permiso: PermisoDeHoy; nombre: string }) {
+  const aparece = useAparece();
+  const [estado, setEstado] = useState<EstadoFondo>('creando');
+  const [imagen, setImagen] = useState<{ blob: Blob; url: string } | null>(null);
+  const [guardando, setGuardando] = useState(false);
+  const reduce = useReducedMotion();
+  const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
+
+  const [intento, setIntento] = useState(0);
+  // Hora y fecha reales, solo de muestra en la vista previa (no van en la imagen).
+  const [tactil] = useState(() => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches);
+  const [ahora] = useState(() => {
+    const d = new Date();
+    return {
+      fecha: d.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''),
+      hora: d.toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' }),
+    };
+  });
+
+  useEffect(() => {
+    let vigente = true;
+    generarFondo({ tema: permiso.tema, frase: permiso.frase, nombre: nombre !== 'tú' ? nombre : '' })
+      .then((blob) => {
+        if (!vigente) return;
+        setImagen((antes) => {
+          if (antes) URL.revokeObjectURL(antes.url);
+          return { blob, url: URL.createObjectURL(blob) };
+        });
+        setEstado('lista');
+      })
+      .catch(() => {
+        if (vigente) setEstado('error');
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [permiso.tema, permiso.frase, nombre, intento]);
+
+  const crear = () => {
+    setEstado('creando');
+    setIntento((n) => n + 1);
+  };
+
+  useEffect(() => () => {
+    if (imagen) URL.revokeObjectURL(imagen.url);
+  }, [imagen]);
+
+  async function guardar() {
+    if (!imagen || guardando) return;
+    setGuardando(true);
+    setAviso(null);
+    try {
+      const r = await guardarFondo(imagen.blob);
+      if (r === 'compartido') setAviso({ tipo: 'ok', texto: 'Lista. Ábrela en tus fotos y elígela como fondo de pantalla.' });
+      if (r === 'descargado') setAviso({ tipo: 'ok', texto: 'Quedó en tus descargas. Pásala a tu celular y ponla de fondo.' });
+    } catch {
+      setAviso({ tipo: 'error', texto: 'No pudimos guardarla. Ábrela con el enlace de abajo y guárdala desde ahí.' });
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-1 flex-col pt-2">
+      <motion.h1
+        {...aparece(0)}
+        className="font-[family-name:var(--font-display)] text-[1.875rem] leading-tight font-bold text-balance text-[var(--text-primary)]"
+      >
+        Tu permiso, en tu <span className="text-[var(--brand-plum)]">pantalla</span>
+      </motion.h1>
+      {!aviso && (
+        <motion.p {...aparece(1)} className="mt-1 text-[1rem] leading-snug text-[var(--text-secondary)]">
+          Para leerlo cada vez que mires la hora.
+        </motion.p>
+      )}
+      <AnimatePresence initial={false}>
+        {aviso && (
+          <motion.div
+            key={aviso.tipo}
+            initial={reduce ? false : { height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={reduce ? undefined : { height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: EASE }}
+            className="overflow-hidden"
+          >
+            <p
+              role={aviso.tipo === 'error' ? 'alert' : 'status'}
+              className={`mt-2 flex items-center gap-3 rounded-[var(--radius-card)] px-4 py-3 text-[0.875rem] leading-snug text-pretty text-[var(--text-primary)] ${
+                aviso.tipo === 'ok' ? 'bg-[var(--lav-soft)]' : 'border border-[var(--error)] bg-[var(--surface-2)]'
+              }`}
+            >
+              {aviso.tipo === 'ok' ? (
+                <span className="flex h-12 w-8 shrink-0 items-end justify-center" aria-hidden="true">
+                  <Lavanda crece={!reduce} retraso={0.1} className="h-12 w-7" />
+                </span>
+              ) : (
+                <AlertCircle className="size-5 shrink-0 text-[var(--error)]" aria-hidden="true" />
+              )}
+              <span className="min-w-0 flex-1">
+                {aviso.texto}
+                {aviso.tipo === 'error' && imagen && (
+                  <a href={imagen.url} target="_blank" rel="noopener" className="-mb-2 inline-flex min-h-11 items-center font-semibold text-[var(--brand-plum)] underline underline-offset-4">
+                    Abrir la imagen
+                  </a>
+                )}
+              </span>
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="mt-4 flex min-h-0 flex-1 items-center justify-center">
+        <div
+          className="fondo-marco relative h-full max-h-[30rem] max-w-full overflow-hidden"
+          style={{ aspectRatio: `${ANCHO} / ${ALTO}` }}
+          aria-busy={estado === 'creando'}
+        >
+          {estado === 'lista' && imagen && (
+            <motion.img
+              src={imagen.url}
+              alt={`Fondo de pantalla con tu permiso: ${permiso.frase}`}
+              className="absolute inset-0 h-full w-full object-cover"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, ease: EASE }}
+            />
+          )}
+          {estado === 'lista' && (
+            <div className="pointer-events-none absolute inset-x-0 top-[9%] text-center text-[var(--text-primary)] opacity-55" aria-hidden="true">
+              <p className="text-[0.625rem] font-semibold">{ahora.fecha}</p>
+              <p className="text-[2.5rem] leading-none font-semibold tabular-nums">{ahora.hora}</p>
+            </div>
+          )}
+          {estado === 'creando' && (
+            <div className="fondo-cargando absolute inset-0 flex items-center justify-center">
+              <p className="flex items-center gap-2 text-[0.8125rem] font-semibold text-[var(--text-secondary)]">
+                <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                Creando tu fondo…
+              </p>
+            </div>
+          )}
+          {estado === 'error' && (
+            <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
+              <p className="text-[0.8125rem] leading-snug text-[var(--text-secondary)]">No pudimos crear la imagen. Cierra otras apps y vuelve a intentarlo.</p>
+              <button type="button" className="btn-suave w-auto! px-2" onClick={crear}>
+                <RotateCcw className="size-4" aria-hidden="true" />
+                Intentar de nuevo
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <p className="mt-2 text-center text-[0.8125rem] text-[var(--text-tertiary)]">La hora es solo de muestra: no va en la imagen.</p>
+
+      <motion.div {...aparece(3)} className="mt-4">
+        <button
+          type="button"
+          className="btn-3d"
+          onClick={() => void guardar()}
+          aria-disabled={estado !== 'lista' || guardando}
+          aria-busy={guardando}
+        >
+          <span className="play" aria-hidden="true">
+            {guardando ? (
+              <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
+            ) : (
+              <Download className="size-3.5" />
+            )}
+          </span>
+          {guardando ? 'Guardando…' : aviso?.tipo === 'ok' ? 'Guardarla otra vez' : tactil ? 'Guardar en mi celular' : 'Descargar la imagen'}
+        </button>
       </motion.div>
     </div>
   );
@@ -217,11 +398,7 @@ function VistaMios({
 }) {
   return (
     <div className="flex flex-col pt-2">
-      <button type="button" onClick={() => irA('hoy')} className="btn-suave w-auto! justify-start! self-start px-2">
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Tu permiso de hoy
-      </button>
-      <h1 className="mt-2 font-[family-name:var(--font-display)] text-[1.625rem] leading-tight font-bold text-[var(--text-primary)]">
+      <h1 className="font-[family-name:var(--font-display)] text-[1.625rem] leading-tight font-bold text-[var(--text-primary)]">
         Mis <span className="text-[var(--brand-plum)]">permisos</span>
       </h1>
       <p className="mt-1 text-[0.875rem] leading-relaxed text-[var(--text-secondary)]">Los que te abrazaron. Vuelve a ellos cuando los necesites.</p>
@@ -286,7 +463,7 @@ function VistaMios({
   );
 }
 
-function VistaEscribir({ onGuardar, irA }: { onGuardar: (t: string) => void; irA: (v: Vista) => void }) {
+function VistaEscribir({ onGuardar }: { onGuardar: (t: string) => void }) {
   const [texto, setTexto] = useState('');
   const [aviso, setAviso] = useState<string | null>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
@@ -311,11 +488,7 @@ function VistaEscribir({ onGuardar, irA }: { onGuardar: (t: string) => void; irA
 
   return (
     <div className="flex flex-col pt-2">
-      <button type="button" onClick={() => irA('hoy')} className="btn-suave w-auto! justify-start! self-start px-2">
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Tu permiso de hoy
-      </button>
-      <h1 className="mt-2 font-[family-name:var(--font-display)] text-[1.625rem] leading-tight font-bold text-[var(--text-primary)]">
+      <h1 className="font-[family-name:var(--font-display)] text-[1.625rem] leading-tight font-bold text-[var(--text-primary)]">
         Escribe <span className="text-[var(--brand-plum)]">tu permiso</span>
       </h1>
       <p className="mt-1 text-[0.875rem] leading-relaxed text-[var(--text-secondary)]">
@@ -431,7 +604,20 @@ export function PermisoVista({
   };
 
   return (
-    <Capa abierta={abierta} onCerrar={cerrar} titulo="Tu permiso de hoy" tituloVisible={false}>
+    <Capa
+      abierta={abierta}
+      onCerrar={cerrar}
+      titulo="Tu permiso de hoy"
+      tituloVisible={false}
+      izquierda={
+        vista !== 'hoy' ? (
+          <button type="button" onClick={() => irA('hoy')} className="btn-suave w-auto! justify-start! px-2">
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Tu permiso de hoy
+          </button>
+        ) : undefined
+      }
+    >
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={vista}
@@ -450,13 +636,12 @@ export function PermisoVista({
               cuantos={todos.length}
               acciones={acc}
               irA={irA}
-              onCerrar={cerrar}
             />
           )}
+          {vista === 'fondo' && <VistaFondo permiso={permiso} nombre={nombre} />}
           {vista === 'mios' && <VistaMios lista={foto} guardados={set} borrados={borrados} acciones={acc} irA={irA} />}
           {vista === 'escribir' && (
             <VistaEscribir
-              irA={irA}
               onGuardar={(t) => {
                 acciones.onEscribir(t);
                 setVista('hoy');

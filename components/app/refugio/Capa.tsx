@@ -14,6 +14,7 @@ export function Capa({
   onCerrar,
   titulo,
   tituloVisible = true,
+  izquierda,
   children,
   pie,
 }: {
@@ -22,6 +23,8 @@ export function Capa({
   titulo: string;
   /** false: el título queda solo para lectores de pantalla (la vista ya lo dice). */
   tituloVisible?: boolean;
+  /** Acción a la izquierda de la X (p. ej. volver), en la misma fila. */
+  izquierda?: ReactNode;
   children: ReactNode;
   pie?: ReactNode;
 }) {
@@ -88,7 +91,8 @@ export function Capa({
           transition={{ duration: 0.3, ease: EASE }}
         >
           <div className="mx-auto flex w-full max-w-md items-center justify-between px-4 pt-4">
-            <p className={tituloVisible ? 'text-[0.8125rem] font-bold tracking-[0.14em] text-[var(--text-tertiary)] uppercase' : 'sr-only'}>{titulo}</p>
+            <p className={tituloVisible && !izquierda ? 'text-[0.8125rem] font-bold tracking-[0.14em] text-[var(--text-tertiary)] uppercase' : 'sr-only'}>{titulo}</p>
+            {izquierda}
             <button
               type="button"
               onClick={onCerrar}

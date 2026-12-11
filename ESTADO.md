@@ -139,3 +139,11 @@ Pendiente de la dueña (en orden): (1) Resend: cuenta + dominio delucharamerecer
 - PermisoVista.tsx (capa): permiso del día · Mis permisos (lista congelada, deshacer) · Escribir el mío (inicios sugeridos). Entrada en Hoy: enlace en línea bajo el termómetro (el botón del paso sigue en la primera vista). Capa ahora bloquea html+body y oculta la barra.
 - Revisor: permiso-veredicto.md ronda 6 → 37/40 · 17/20 LISTA.
 Siguiente del paquete: 2) fondo de pantalla del día descargable.
+⏸️ CHECKPOINT (2026-12-11) — CORREO DE ENTRADA FUNCIONANDO EN VIVO
+- Resend: dominio delucharamerecer.com verificado (registros creados por la integración Resend↔Vercel). SMTP de Supabase → smtp.resend.com, remitente acceso@delucharamerecer.com "Mi Refugio" (clave solo en Supabase, configurada por la dueña).
+- Supabase Auth: plantilla Magic Link con docs/correos/codigo-de-entrada.html; registro libre APAGADO. El proyecto manda códigos de 8 dígitos (no se encontró el ajuste) → Entrar.tsx acepta 6–8 (commit c9a0b13).
+- Cuenta de la dueña: delucharamerecer@gmail.com en auth.users + accesos (activa, anual, transaccion CUENTA-DE-LA-DUENA, hasta 2036). Probado: llega a Recibidos y entra.
+- ⚠️ Verificar que Site URL = https://delucharamerecer.com y Redirect URL /app/entrar/confirmar quedaron guardados (los logs mostraban localhost:3000 antes).
+- Pendiente dueña: webhook de Hotmart + HOTTOK, compra de prueba real.
+- Fondo de pantalla del día (paquete 2/4) HECHO: fondo.ts dibuja 1080×2340 en canvas en el celular (sin servidor); VistaFondo en la capa del permiso (entrada: botón principal tras decirlo). Celular → hoja de compartir del sistema; computadora → descarga. Revisor fondo-veredicto.md ronda 3: 36/40 · 17/20 LISTA. Corazón renombrado a Favorito; Capa con ranura izquierda (volver en la fila de la X).
+- Siguiente del paquete: 4) estilo imagen Lía con audífonos para portadas de audios/planes; 3) carta al yo futuro. Mejora pendiente menor: Mis permisos con mucho vacío abajo.
