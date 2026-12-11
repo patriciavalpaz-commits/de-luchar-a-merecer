@@ -7,6 +7,7 @@
 import type { AnimoId, Respuestas } from '../onboarding/contenido';
 import { claveDia, sumarDias } from '../../medidor/contenido';
 import { PASOS, type Paso } from './pasos';
+import type { Propio } from './permisos';
 
 export const CLAVE_REFUGIO = 'dlam:refugio:v1';
 
@@ -16,6 +17,10 @@ export type Registro = {
   paso?: number;
   /** Hizo "Suelta la carga en 60 segundos". */
   suelta?: boolean;
+  /** Id del permiso del día, fijado al decirlo, guardarlo o escribir el suyo. */
+  permiso?: string;
+  /** Dijo su permiso en voz alta. */
+  dicho?: boolean;
 };
 
 export type Datos = {
@@ -24,6 +29,10 @@ export type Datos = {
   /** Paso → día en que lo completó. */
   hechos: Record<number, string>;
   dias: Record<string, Registro>;
+  /** Permisos que guardó con el corazón (ids). */
+  guardados?: string[];
+  /** Permisos escritos por ella. */
+  propios?: Propio[];
 };
 
 export function datosVacios(hoy: Date): Datos {
@@ -40,6 +49,10 @@ export function normalizar(d: Partial<Datos> | null | undefined, hoy: Date): Dat
     inicio: typeof d?.inicio === 'string' ? d.inicio : claveDia(hoy),
     hechos: d?.hechos && typeof d.hechos === 'object' ? d.hechos : {},
     dias: d?.dias && typeof d.dias === 'object' ? d.dias : {},
+    guardados: Array.isArray(d?.guardados) ? d.guardados.filter((x) => typeof x === 'string') : [],
+    propios: Array.isArray(d?.propios)
+      ? d.propios.filter((x): x is Propio => !!x && typeof x.id === 'string' && typeof x.texto === 'string')
+      : [],
   };
 }
 
@@ -77,7 +90,10 @@ export function mezclarDatos(a: Datos, b: Datos): Datos {
   }
   const dias: Record<string, Registro> = { ...b.dias };
   for (const [k, r] of Object.entries(a.dias)) dias[k] = { ...dias[k], ...r };
-  return { inicio: a.inicio < b.inicio ? a.inicio : b.inicio, hechos, dias };
+  const guardados = [...new Set([...(b.guardados ?? []), ...(a.guardados ?? [])])];
+  const propios = [...(b.propios ?? [])];
+  for (const p of a.propios ?? []) if (!propios.some((x) => x.id === p.id)) propios.push(p);
+  return { inicio: a.inicio < b.inicio ? a.inicio : b.inicio, hechos, dias, guardados, propios };
 }
 
 export const ETAPAS: { id: 1 | 2 | 3; nombre: string; rango: string; desde: number; hasta: number }[] = [
@@ -107,9 +123,9 @@ export function cuantosHechos(d: Datos): number {
   return Object.keys(d.hechos).length;
 }
 
-/** Un día cuenta como flor si volvió e hizo algo: contó cómo estaba, hizo su paso o soltó la carga. */
+/** Un día cuenta como flor si volvió e hizo algo: contó cómo estaba, hizo su paso, soltó la carga o dijo su permiso. */
 export function esFlor(r: Registro | undefined): boolean {
-  return !!r && (!!r.animo || !!r.paso || !!r.suelta);
+  return !!r && (!!r.animo || !!r.paso || !!r.suelta || !!r.dicho);
 }
 
 export function flores(d: Datos): number {

@@ -13,12 +13,15 @@ export function Capa({
   abierta,
   onCerrar,
   titulo,
+  tituloVisible = true,
   children,
   pie,
 }: {
   abierta: boolean;
   onCerrar: () => void;
   titulo: string;
+  /** false: el título queda solo para lectores de pantalla (la vista ya lo dice). */
+  tituloVisible?: boolean;
   children: ReactNode;
   pie?: ReactNode;
 }) {
@@ -32,8 +35,13 @@ export function Capa({
   useEffect(() => {
     if (!abierta) return;
     const antes = document.activeElement as HTMLElement | null;
+    // html y body: si el html tiene overflow propio, bloquear solo el body deja la página de atrás desplazable.
     const overflow = document.body.style.overflow;
+    const overflowHtml = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    const barra = document.documentElement.style.scrollbarWidth;
+    document.documentElement.style.scrollbarWidth = 'none';
     const t = window.setTimeout(() => {
       const primero = caja.current?.querySelector<HTMLElement>('[data-foco-inicial]') ?? caja.current;
       primero?.focus();
@@ -58,6 +66,8 @@ export function Capa({
       window.clearTimeout(t);
       window.removeEventListener('keydown', tecla);
       document.body.style.overflow = overflow;
+      document.documentElement.style.overflow = overflowHtml;
+      document.documentElement.style.scrollbarWidth = barra;
       antes?.focus?.();
     };
   }, [abierta]);
@@ -78,17 +88,17 @@ export function Capa({
           transition={{ duration: 0.3, ease: EASE }}
         >
           <div className="mx-auto flex w-full max-w-md items-center justify-between px-4 pt-4">
-            <p className="text-[0.8125rem] font-bold tracking-[0.14em] text-[var(--text-tertiary)] uppercase">{titulo}</p>
+            <p className={tituloVisible ? 'text-[0.8125rem] font-bold tracking-[0.14em] text-[var(--text-tertiary)] uppercase' : 'sr-only'}>{titulo}</p>
             <button
               type="button"
               onClick={onCerrar}
               aria-label="Cerrar"
-              className="flex size-12 items-center justify-center rounded-full text-[var(--text-secondary)] transition-transform duration-100 active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-[var(--brand-plum)]"
+              className="ml-auto flex size-12 items-center justify-center rounded-full text-[var(--text-secondary)] transition-transform duration-100 active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-[var(--brand-plum)]"
             >
               <X className="size-6" aria-hidden="true" />
             </button>
           </div>
-          <div className="mx-auto w-full max-w-md flex-1 overflow-y-auto px-4 pb-6">{children}</div>
+          <div className="mx-auto flex w-full max-w-md flex-1 flex-col overflow-y-auto px-4 pb-6">{children}</div>
           {pie && (
             <div className="mx-auto w-full max-w-md border-t border-[var(--border-sand)] bg-[color-mix(in_oklab,var(--surface)_92%,transparent)] px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md">
               {pie}

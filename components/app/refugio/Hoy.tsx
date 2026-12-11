@@ -4,7 +4,7 @@
 
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'motion/react';
-import { BatteryLow, BookOpen, ChevronRight, Lock, CloudRain, Play, Sprout, Sun, Wind, type LucideIcon } from 'lucide-react';
+import { BatteryLow, BookOpen, Check, ChevronRight, Lock, CloudRain, Play, Sprout, Sun, Wind, type LucideIcon } from 'lucide-react';
 import { Contador } from './Contador';
 import { Lavanda } from '../onboarding/Lavanda';
 import { ANIMOS, nombreVisible, type AnimoId, type Respuestas } from '../onboarding/contenido';
@@ -19,10 +19,10 @@ const ICONO_ANIMO: Record<AnimoId, LucideIcon> = {
 };
 
 const GRACIAS: Record<AnimoId, string> = {
-  tranquila: 'Qué bueno. Mañana cuidamos esa calma.',
-  cansada: 'Gracias. Mañana te pido aún menos.',
-  abrumada: 'Lo anoto. Mañana vamos más despacio.',
-  esperanza: 'Me alegra. Mañana la regamos juntas.',
+  tranquila: 'Mañana cuidamos esa calma.',
+  cansada: 'Mañana te pido aún menos.',
+  abrumada: 'Mañana vamos más despacio.',
+  esperanza: 'Mañana la regamos juntas.',
 };
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -35,6 +35,8 @@ export function Hoy({
   onAbrirPaso,
   onSuelta,
   irA,
+  permisoDicho,
+  onPermiso,
 }: {
   datos: Datos;
   hoy: Date;
@@ -43,6 +45,8 @@ export function Hoy({
   onAbrirPaso: (n: number) => void;
   onSuelta: () => void;
   irA: (v: 'ruta' | 'muro') => void;
+  permisoDicho: boolean;
+  onPermiso: () => void;
 }) {
   const reduce = useReducedMotion();
   const entrada = (i: number) =>
@@ -119,7 +123,19 @@ export function Hoy({
           })}
         </div>
         <p aria-live="polite" className="mt-2 min-h-5 text-[0.8125rem] text-[var(--text-secondary)]">
-          {animoHoy ? GRACIAS[animoHoy] : 'Tu respuesta cambia la carta de mañana.'}
+          {animoHoy ? GRACIAS[animoHoy] : 'Tu respuesta elige'}{' '}
+          <button
+            type="button"
+            onClick={onPermiso}
+            className="-my-3 inline-flex min-h-11 items-center gap-1 font-semibold whitespace-nowrap text-[var(--brand-plum)] underline underline-offset-4 transition-opacity duration-100 active:opacity-70"
+          >
+            {animoHoy ? 'Tu permiso de hoy' : 'tu permiso de hoy'}
+            {permisoDicho ? (
+              <Check className="size-3.5" strokeWidth={2.6} aria-label="ya lo dijiste" />
+            ) : (
+              <span aria-hidden="true">→</span>
+            )}
+          </button>
         </p>
       </motion.section>
 

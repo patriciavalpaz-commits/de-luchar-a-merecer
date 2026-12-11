@@ -321,3 +321,20 @@
     animation: none;
   }
 }
+
+/* "Tu permiso de hoy": tarjeta con luz cálida detrás (atardecer + lavanda), como un abrazo */
+.permiso-carta {
+  border-radius: 20px;
+  border: 1px solid var(--border-sand);
+  background:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in oklab, var(--sunset) 75%, var(--surface)) 0%, transparent 70%),
+    radial-gradient(90% 70% at 50% 110%, color-mix(in oklab, var(--lav) 30%, var(--surface)) 0%, transparent 70%),
+    var(--surface);
+  box-shadow: var(--elev-2), var(--luz), 0 24px 48px -24px color-mix(in oklab, var(--sunset) 80%, transparent);
+}
+.hilo-dorado {
+  width: 160px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}

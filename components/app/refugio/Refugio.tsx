@@ -20,6 +20,9 @@ import { Yo } from './Yo';
 import { PasoVista } from './PasoVista';
 import { Suelta } from './Suelta';
 import { Celebracion } from './Celebracion';
+import { PermisoVista } from './PermisoVista';
+import { buscarPermiso, permisoDeHoy, type PermisoDeHoy } from './permisos';
+import { nombreVisible } from '../onboarding/contenido';
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -94,6 +97,7 @@ export function Refugio({ usuario }: { usuario: Usuario }) {
   const [vista, setVista] = useState<Vista>(vistaDeLaDireccion);
   const [pasoAbierto, setPasoAbierto] = useState<number | null>(null);
   const [suelta, setSuelta] = useState(false);
+  const [verPermiso, setVerPermiso] = useState(false);
   const [celebrar, setCelebrar] = useState<number | null>(null);
 
   const datosRef = useRef(datos);
@@ -229,6 +233,42 @@ export function Refugio({ usuario }: { usuario: Usuario }) {
     actualizar((d) => ({ ...d, dias: { ...d.dias, [claveHoy]: { ...d.dias[claveHoy], suelta: true } } }));
   };
 
+  // ── Tu permiso de hoy ──
+  const permiso = permisoDeHoy(datos, hoy, respuestas);
+  const fijarHoy = (d: Datos, id: string, extra: { dicho?: boolean } = {}): Datos => ({
+    ...d,
+    dias: { ...d.dias, [claveHoy]: { ...d.dias[claveHoy], permiso: id, ...extra } },
+  });
+  const guardadosIds = datos.guardados ?? [];
+  const propiosIds = (datos.propios ?? []).map((p) => p.id);
+  const todosPermisos: PermisoDeHoy[] = [...propiosIds.slice().reverse(), ...guardadosIds.filter((id) => !propiosIds.includes(id)).reverse()]
+    .map((id) => buscarPermiso(id, datos.propios ?? []))
+    .filter((x): x is PermisoDeHoy => !!x);
+  const accionesPermiso = {
+    onDecir: () => actualizar((d) => fijarHoy(d, permiso.id, { dicho: true })),
+    onDeshacerDicho: () => actualizar((d) => ({ ...d, dias: { ...d.dias, [claveHoy]: { ...d.dias[claveHoy], dicho: undefined } } })),
+    onGuardar: (id: string) =>
+      actualizar((d) => {
+        const g = d.guardados ?? [];
+        const guardados = g.includes(id) ? g.filter((x) => x !== id) : [...g, id];
+        return id === permiso.id ? { ...fijarHoy(d, id), guardados } : { ...d, guardados };
+      }),
+    onEscribir: (texto: string) => {
+      const id = `m${Date.now().toString(36)}`;
+      actualizar((d) => ({ ...fijarHoy(d, id), propios: [...(d.propios ?? []), { id, texto, dia: claveHoy }] }));
+    },
+    onBorrarPropio: (id: string) =>
+      actualizar((d) => {
+        const previo = d.dias[claveHoy] ?? {};
+        const hoyReg = previo.permiso === id ? { ...previo, permiso: undefined, dicho: undefined } : previo;
+        return { ...d, propios: (d.propios ?? []).filter((p) => p.id !== id), dias: { ...d.dias, [claveHoy]: hoyReg } };
+      }),
+    onRecuperarPropio: (p: PermisoDeHoy) =>
+      actualizar((d) =>
+        (d.propios ?? []).some((x) => x.id === p.id) ? d : { ...d, propios: [...(d.propios ?? []), { id: p.id, texto: p.frase, dia: claveHoy }] },
+      ),
+  };
+
   const cambiarNombre = (nombre: string) => {
     const r = { ...(respuestas ?? leerRespuestas() ?? { nombre: '', dolor: null, dolorPropio: '', intento: null, animo: null, momento: null, practicaHecha: false }), nombre };
     setRespuestas(r);
@@ -292,6 +332,8 @@ export function Refugio({ usuario }: { usuario: Usuario }) {
                 onAnimo={elegirAnimo}
                 onAbrirPaso={setPasoAbierto}
                 onSuelta={() => setSuelta(true)}
+                permisoDicho={!!datos.dias[claveHoy]?.dicho}
+                onPermiso={() => setVerPermiso(true)}
                 irA={cambiarVista}
               />
             )}
@@ -350,6 +392,16 @@ export function Refugio({ usuario }: { usuario: Usuario }) {
         onCerrar={() => setPasoAbierto(null)}
         onCompletar={completarPaso}
         onDesmarcar={paso && datos.hechos[paso.n] === claveHoy ? deshacerPaso : undefined}
+      />
+      <PermisoVista
+        abierta={verPermiso}
+        onCerrar={() => setVerPermiso(false)}
+        permiso={permiso}
+        nombre={respuestas ? nombreVisible(respuestas) : 'tú'}
+        dicho={!!datos.dias[claveHoy]?.dicho}
+        guardados={guardadosIds}
+        todos={todosPermisos}
+        acciones={accionesPermiso}
       />
       <Suelta abierta={suelta} onCerrar={() => setSuelta(false)} onTerminar={terminarSuelta} />
       <Celebracion
