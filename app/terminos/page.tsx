@@ -57,7 +57,7 @@ export default function Terminos() {
         <Link href="/privacidad">Aviso de privacidad</Link>.
       </p>
       <h2>Titular</h2>
-      <p>[Nombre del titular y país — pendiente de completar por la dueña del proyecto]</p>
+      <p>Patricia Valdez Paz, Estados Unidos. Contacto: delucharamerecer@gmail.com</p>
     </PaginaLegal>
   );
 }

@@ -70,7 +70,7 @@ export default function Privacidad() {
         días. También puedes acudir a la autoridad de protección de datos de tu país.
       </p>
       <h2>Responsable</h2>
-      <p>[Nombre del titular y país — pendiente de completar por la dueña del proyecto]</p>
+      <p>Patricia Valdez Paz, Estados Unidos. Contacto: delucharamerecer@gmail.com</p>
     </PaginaLegal>
   );
 }
