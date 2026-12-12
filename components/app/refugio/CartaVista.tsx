@@ -355,7 +355,7 @@ function VistaSellada({
         {leidas > 0 && (
           <button
             type="button"
-            className="btn-suave"
+            className="mx-auto mt-2 min-h-11 px-3 text-[0.875rem] font-semibold text-[var(--text-secondary)] underline decoration-[var(--border-sand)] underline-offset-4 transition-opacity duration-100 active:opacity-70"
             onClick={() => irA("mias")}
           >
             Mis cartas leídas · {leidas}
@@ -412,7 +412,10 @@ function VistaLlego({
               </span>{" "}
               te escribió
             </motion.h1>
-            <motion.div {...aparece(2)} className="mx-auto mt-6 w-full max-w-[20rem]">
+            <motion.div
+              {...aparece(2)}
+              className="mx-auto mt-6 w-full max-w-[20rem]"
+            >
               <Sobre abierto={abriendo} />
             </motion.div>
             <motion.p
@@ -422,23 +425,23 @@ function VistaLlego({
               Hace {diasEntre(escrita, hoy)} días te dejaste estas palabras.
               Léelas con calma.
             </motion.p>
-          </div>
-          <div className="pt-8">
-            <button
-              type="button"
-              className="btn-3d"
-              data-foco-inicial
-              aria-disabled={abriendo}
-              onClick={() => {
-                if (abriendo) return;
-                onLeer();
-                if (reduce) setAbierta(true);
-                else setAbriendo(true);
-              }}
-            >
-              <MailOpen className="size-4" aria-hidden="true" />
-              Abrir mi carta
-            </button>
+            <motion.div {...aparece(4)} className="mt-8">
+              <button
+                type="button"
+                className="btn-3d"
+                data-foco-inicial
+                aria-disabled={abriendo}
+                onClick={() => {
+                  if (abriendo) return;
+                  onLeer();
+                  if (reduce) setAbierta(true);
+                  else setAbriendo(true);
+                }}
+              >
+                <MailOpen className="size-4" aria-hidden="true" />
+                Abrir mi carta
+              </button>
+            </motion.div>
           </div>
         </div>
       ) : (

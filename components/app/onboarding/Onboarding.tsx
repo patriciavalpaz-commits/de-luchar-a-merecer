@@ -6,6 +6,7 @@
 // (no pide cuenta antes de dar valor); el login va después del pago (secuencia maestra).
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { track } from '@/lib/medir';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -169,6 +170,12 @@ export function Onboarding() {
 
   const indice = PASOS.indexOf(paso);
   const ir = useCallback((destino: Paso) => {
+    // Solo los avances cuentan (retomar o volver atrás no re-emite pasos: 36).
+    if (PASOS.indexOf(destino) > PASOS.indexOf(paso)) {
+      if (paso === 'bienvenida') track('onboarding_iniciado');
+      else track('onboarding_paso_completado', { paso, numero: PASOS.indexOf(paso) });
+      if (destino === 'preparando') track('onboarding_completado');
+    }
     setDir(PASOS.indexOf(destino) >= PASOS.indexOf(paso) ? 1 : -1);
     setPaso(destino);
   }, [paso]);

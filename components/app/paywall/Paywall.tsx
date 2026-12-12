@@ -9,6 +9,7 @@
 // Se dibuja solo en el navegador (PaywallCliente usa ssr:false), por eso lee localStorage al iniciar.
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { track } from '@/lib/medir';
 import Link from 'next/link';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { Check, Clock, Lock, Sprout, X } from 'lucide-react';
@@ -23,6 +24,7 @@ const PLANES = {
     porMes: '3.25',
     detalle: 'US$39 al año',
     cobro: 'US$39',
+    renueva: 'cada año',
     href: process.env.NEXT_PUBLIC_HOTMART_APP_ANUAL_URL ?? '',
   },
   mensual: {
@@ -30,6 +32,7 @@ const PLANES = {
     porMes: '7.99',
     detalle: 'US$7.99 cada mes',
     cobro: 'US$7.99',
+    renueva: 'cada mes',
     href: process.env.NEXT_PUBLIC_HOTMART_APP_MENSUAL_URL ?? '',
   },
 } as const;
@@ -105,7 +108,12 @@ export function Paywall() {
   const fila = (i: number) =>
     reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.05 + i * 0.07, duration: 0.4, ease: EASE } };
 
+  useEffect(() => {
+    track('paywall_visto', { plan: 'anual' });
+  }, []);
+
   const elegir = (id: PlanId) => {
+    if (id !== plan) track('paywall_plan_elegido', { plan: id });
     setPlan(id);
     if (navigator.vibrate) navigator.vibrate(12);
   };
@@ -196,7 +204,7 @@ export function Paywall() {
                   >
                     Primer cobro: {elegido.cobro}
                   </motion.p>
-                  <p className="text-[0.8125rem] leading-snug text-[var(--text-secondary)]">El {fechaCorta(cobro)}, solo si sigues.</p>
+                  <p className="text-[0.8125rem] leading-snug text-[var(--text-secondary)]">El {fechaCorta(cobro)} y luego {elegido.renueva}, solo si sigues.</p>
                 </div>
               </li>
             </ol>

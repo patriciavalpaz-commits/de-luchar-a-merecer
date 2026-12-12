@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronRight, FileText, PenLine, LogOut, Mail, Pencil, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
+import { ChevronRight, CreditCard, FileText, PenLine, LogOut, Mail, Pencil, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
 import { momentoCorto, nombreVisible, type Respuestas } from '../onboarding/contenido';
 import { Contador } from './Contador';
 import { cuantosHechos, fechaDeApertura, fechaDeClave, flores, minutosParaTi, type CartaFutura, type Datos } from './datos';
@@ -188,6 +188,18 @@ export function Yo({
               </span>
               <ChevronRight className="size-5 text-[var(--text-tertiary)]" aria-hidden="true" />
             </a>
+          </li>
+          <li>
+            <Link href="/cancelar" className="flex min-h-16 items-center gap-3 p-4 transition-colors duration-200 active:bg-[var(--surface-2)]">
+              <span className="gota" aria-hidden="true">
+                <CreditCard className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[1rem] font-semibold text-[var(--text-primary)]">Mi suscripción</span>
+                <span className="block text-[0.8125rem] text-[var(--text-secondary)]">Cómo cancelar o cambiar tu pago</span>
+              </span>
+              <ChevronRight className="size-5 text-[var(--text-tertiary)]" aria-hidden="true" />
+            </Link>
           </li>
           <li>
             <Link href="/privacidad" className="flex min-h-16 items-center gap-3 p-4 transition-colors duration-200 active:bg-[var(--surface-2)]">

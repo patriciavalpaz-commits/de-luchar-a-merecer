@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AlertCircle, ChevronDown, Inbox, Loader2, Mail, MailCheck, RotateCcw, ShieldCheck } from 'lucide-react';
 import { supabaseNavegador } from '@/lib/supabase/navegador';
+import { track } from '@/lib/medir';
 
 type Paso = 'correo' | 'codigo';
 const ESPERA_REENVIO = 60;
@@ -138,6 +139,7 @@ export function Entrar({ errorEnlace }: { errorEnlace: boolean }) {
         campoCodigo.current?.select();
         return;
       }
+      track('login_completado', { via: 'codigo' });
       router.replace('/app/refugio');
     } catch {
       setError(SIN_CONEXION);

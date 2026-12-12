@@ -30,6 +30,7 @@ import { claveDia, fechaLarga, sumarDias } from "../../medidor/contenido";
 import { Sobre } from "./CartaVista";
 import {
   cartaDeHoy,
+  cuantosHechos,
   ETAPAS,
   pasoDeHoy,
   siguientePaso,
@@ -96,6 +97,8 @@ export function Hoy({
   const animoHoy = datos.dias[claveDia(hoy)]?.animo;
   const animoAyer = datos.dias[claveDia(sumarDias(hoy, -1))]?.animo;
   const sugerido = !animoHoy ? animoAyer : undefined;
+  // Primer día: aún no hizo ningún paso ni vino antes. Se explican la ruta y el permiso una sola vez.
+  const primerDia = cuantosHechos(datos) === 0 && !animoAyer;
   const etapa = paso ? ETAPAS.find((e) => e.id === paso.etapa) : undefined;
   const manana = hechoHoy ? siguientePaso(datos) : null;
 
@@ -224,6 +227,15 @@ export function Hoy({
         </motion.div>
       )}
 
+      {paso && primerDia && (
+        <motion.p
+          className="mt-2 text-center text-[0.8125rem] leading-snug text-[var(--text-secondary)]"
+          {...entrada(2)}
+        >
+          21 pasos de 3 minutos en 3 etapas: Reconocer, Recuperarte y Recibir. Uno por día.
+        </motion.p>
+      )}
+
       {/* Acción principal: pegada a la portada, son un solo bloque */}
       <motion.div className={paso ? "mt-2" : "mt-4"} {...entrada(3)}>
         {paso ? (
@@ -318,7 +330,11 @@ export function Hoy({
                 role="radio"
                 aria-checked={elegido}
                 aria-describedby={comoAyer ? "como-ayer" : undefined}
-                onClick={() => onAnimo(id)}
+                onClick={() => {
+                  onAnimo(id);
+                  // Atajo: tocar el de ayer lo registra y abre el permiso en un solo gesto.
+                  if (comoAyer) onPermiso();
+                }}
                 className={`tecla-3d min-h-[4.5rem]! justify-start! gap-1! py-2! px-1! text-center text-[0.8125rem]! leading-tight relative`}
               >
                 <Icono
@@ -347,7 +363,9 @@ export function Hoy({
               Lía te da tu permiso.
             </span>
           ) : (
-            "Elige cómo llegas y Lía te da tu permiso de hoy."
+            primerDia
+              ? "Elige cómo llegas y Lía te da tu permiso de hoy: una frase para soltar la exigencia."
+              : "Elige cómo llegas y Lía te da tu permiso de hoy."
           )}
         </p>
         {(animoHoy || permisoDicho) && (

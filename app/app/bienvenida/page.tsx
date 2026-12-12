@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { OnboardingCliente } from '@/components/app/onboarding/OnboardingCliente';
+import { MedirVista } from '@/components/medir/Medir';
 
 export const metadata: Metadata = {
   title: 'Bienvenida — De Luchar a Merecer',
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function BienvenidaPage() {
-  return <OnboardingCliente />;
+  return (
+    <>
+      <OnboardingCliente />
+      <MedirVista evento="bienvenida_vista" />
+    </>
+  );
 }

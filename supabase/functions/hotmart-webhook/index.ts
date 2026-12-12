@@ -10,8 +10,6 @@ const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-const EVENTOS_DE_ACCESO = new Set(['PURCHASE_APPROVED', 'PURCHASE_COMPLETE']);
-
 async function huella(texto: string): Promise<Uint8Array> {
   return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto)));
 }
@@ -23,6 +21,19 @@ async function hottokValido(recibido: string | null, esperado: string): Promise<
   let diferencia = 0;
   for (let i = 0; i < a.length; i++) diferencia |= a[i] ^ b[i];
   return diferencia === 0;
+}
+
+const EVENTOS_DE_ACCESO = new Set(['PURCHASE_APPROVED', 'PURCHASE_COMPLETE']);
+
+// Mismo orden que la base: comprador → suscriptora → usuaria de la suscripción.
+function correoDelEvento(cuerpo: Record<string, unknown>): string | undefined {
+  const d = (cuerpo.data ?? {}) as {
+    buyer?: { email?: string };
+    subscriber?: { email?: string };
+    subscription?: { user?: { email?: string } };
+  };
+  const correo = d.buyer?.email ?? d.subscriber?.email ?? d.subscription?.user?.email;
+  return correo?.trim().toLowerCase() || undefined;
 }
 
 function responder(estado: number, cuerpo: Record<string, unknown>): Response {
@@ -68,11 +79,12 @@ Deno.serve(async (req) => {
     const { data, error } = await admin.rpc('aplicar_evento_hotmart', { p: cuerpo });
     if (error) throw error;
 
+    const resultado = (data ?? {}) as { resultado?: string };
     const evento = String(cuerpo.event).toUpperCase();
-    const datos = (cuerpo.data ?? {}) as { buyer?: { email?: string } };
-    const email = datos.buyer?.email?.trim().toLowerCase();
+    const email = correoDelEvento(cuerpo);
 
-    // Cuenta sin contraseña para quien tiene acceso (idempotente: sirve también en reintentos).
+    // Cuenta sin contraseña para quien tiene acceso. También en un reintento marcado "duplicado":
+    // si la primera vez falló al crear la cuenta, el reintento la completa (es idempotente).
     if (email && EVENTOS_DE_ACCESO.has(evento)) {
       const { data: acceso } = await admin.from('accesos').select('estado').eq('email', email).maybeSingle();
       if (acceso && (acceso.estado === 'prueba' || acceso.estado === 'activa')) {
@@ -83,7 +95,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return responder(200, { resultado: (data as { resultado?: string })?.resultado ?? 'ok' });
+    return responder(200, { resultado: resultado.resultado ?? 'ok' });
   } catch (e) {
     await registrar(String(cuerpo.id), String(cuerpo.event), 'error', e instanceof Error ? e.message : String(e));
     return responder(500, { error: 'reintentar' });

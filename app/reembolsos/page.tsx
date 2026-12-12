@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { PaginaLegal } from '@/components/landing/PaginaLegal';
 
 export const metadata: Metadata = { title: 'Reembolsos — De Luchar a Merecer' };
@@ -10,6 +11,12 @@ export default function Reembolsos() {
       <p>
         Si en los 7 días siguientes a tu compra sientes que el cuaderno no es para ti, puedes pedir el reembolso
         del total pagado. Sin preguntas.
+      </p>
+      <h2>Mi Refugio (suscripción)</h2>
+      <p>
+        Tus primeros 7 días son gratis: si cancelas antes de tu primer cobro, no pagas nada. Si ya se hizo el cobro y
+        dentro de los 7 días siguientes sientes que no es para ti, también puedes pedir el reembolso de ese pago.
+        Para dejar de pagar en adelante, mira <Link href="/cancelar">cómo cancelar tu suscripción</Link>.
       </p>
       <h2>Cómo pedirlo</h2>
       <p>

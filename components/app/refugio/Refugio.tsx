@@ -6,6 +6,7 @@
 // Composición aprobada por la dueña: docs/revisiones/app-combinada.png (contrato).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { track, trackUnaVezAlDia } from '@/lib/medir';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useRouter } from 'next/navigation';
 import { Flower, Home, Map, UserRound, WifiOff, type LucideIcon } from 'lucide-react';
@@ -217,6 +218,11 @@ export function Refugio({ usuario }: { usuario: Usuario }) {
 
   const claveHoy = claveDia(hoy);
 
+  // Un día activo por dispositivo: base de la retención (36).
+  useEffect(() => {
+    trackUnaVezAlDia('sesion_iniciada');
+  }, [claveHoy]);
+
   // Tocar el ánimo ya elegido lo quita (se equivocó de botón).
   const elegirAnimo = (animo: AnimoId) =>
     actualizar((d) => {
@@ -227,6 +233,7 @@ export function Refugio({ usuario }: { usuario: Usuario }) {
     });
 
   const completarPaso = (n: number) => {
+    if (!datos.hechos[n]) track('paso_completado', { paso: n });
     actualizar((d) => ({
       ...d,
       hechos: d.hechos[n] ? d.hechos : { ...d.hechos, [n]: claveHoy },
