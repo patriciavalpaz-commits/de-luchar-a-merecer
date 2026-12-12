@@ -187,3 +187,4 @@ Siguiente del paquete: 2) fondo de pantalla del día descargable.
 - Pendientes nuevos de la dueña en Hotmart: (2) descripción del cuaderno en la oferta post-compra muestra símbolos markdown (#, **); (3) nombre de productora en Hotmart: la dueña lo cambia a "Patricia Valdez Paz" (la cuenta tiene otros ebooks; coincide con el titular legal). Los correos ya dicen que el cobro lo hace Hotmart.
 - 2026-12-12: cuaderno v2 (84 págs, con puentes a Mi Refugio) subido a Hotmart por la dueña.
 - 2026-12-12: lección de bienvenida de Hotmart corregida por la dueña (código de números + enlace https://delucharamerecer.com/app/entrar).
+- 2026-12-12: pendientes de Hotmart CERRADOS por la dueña: nombre de productora = Patricia Valdez Paz; símbolos markdown quitados de la descripción del cuaderno. Próximo paso propuesto: plan de adquisición (/adquisicion).
