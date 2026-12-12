@@ -206,11 +206,12 @@ function animoDeAntes(d: Datos, hoy: Date, r: Respuestas | null): { animo: Animo
   return { animo: r?.animo ?? null, diasAtras: 0 };
 }
 
-const ABRE: Record<AnimoId, string> = {
-  cansada: 'me contaste que estabas cansada. Hoy no te voy a pedir más:',
-  abrumada: 'me contaste que todo te pesaba. Hoy vamos despacio:',
-  tranquila: 'llegaste en calma. Vamos a cuidarla:',
-  esperanza: 'me contaste que tenías esperanza. Hoy la regamos:',
+// La carta dice POR QUÉ hoy (lo que contó antes); el paso y el botón ya dicen cuánto dura.
+const ABRE: Record<AnimoId, { cuerpo: string; resalta: string }> = {
+  cansada: { cuerpo: 'me contaste que estabas cansada. Hoy no te voy a pedir más que', resalta: 'un rato para descansar de verdad' },
+  abrumada: { cuerpo: 'me contaste que todo te pesaba. Hoy vamos despacio,', resalta: 'una sola cosa a la vez' },
+  tranquila: { cuerpo: 'llegaste en calma. Hoy vamos a', resalta: 'cuidar esa calma' },
+  esperanza: { cuerpo: 'me contaste que tenías esperanza. Hoy', resalta: 'la regamos juntas' },
 };
 
 const CUANDO = (diasAtras: number) =>
@@ -241,26 +242,25 @@ export function cartaDeHoy(
     };
   }
   const { animo, diasAtras } = animoDeAntes(d, hoy, r);
-  const minutos = `${paso.min} ${paso.min === 1 ? 'minuto' : 'minutos'}`;
   const ultimoDia = Object.keys(d.dias).filter((k) => esFlor(d.dias[k])).sort().pop();
   const volvio = ultimoDia && ultimoDia < claveDia(sumarDias(hoy, -2));
   if (volvio) {
     return {
-      cuerpo: 'Qué bueno verte. No perdiste nada: tu camino te esperó tal como lo dejaste. Hoy solo',
-      resalta: `${minutos} para ti`,
+      cuerpo: 'Qué bueno verte. No perdiste nada: tu camino te esperó',
+      resalta: 'tal como lo dejaste',
       cierre: '',
     };
   }
   if (animo) {
     return {
-      cuerpo: `${CUANDO(diasAtras)} ${ABRE[animo]} solo`,
-      resalta: `${minutos} para ti`,
+      cuerpo: `${CUANDO(diasAtras)} ${ABRE[animo].cuerpo}`,
+      resalta: ABRE[animo].resalta,
       cierre: '',
     };
   }
   return {
-    cuerpo: 'Bienvenida a tu refugio. Aquí nadie te pide más. Hoy solo',
-    resalta: `${minutos} para ti`,
+    cuerpo: 'Bienvenida a tu refugio. Aquí',
+    resalta: 'nadie te pide más',
     cierre: '',
   };
 }

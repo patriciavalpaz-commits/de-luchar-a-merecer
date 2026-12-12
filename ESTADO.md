@@ -163,3 +163,9 @@ Siguiente del paquete: 2) fondo de pantalla del día descargable.
 - revisor-visual carta-veredicto.md ronda 4: 37/40 · 17/20 LISTA. Residuales menores: aire bajo "Léelas con calma"; 3 acciones al pie de Sellada.
 - Pendiente: imágenes de Lía con audífonos (la dueña las genera con los prompts del Escritorio → convertir a webp y usarlas en Portada); aligerar Hoy.
 - (2026-12-11) Imágenes de Lía con audífonos (6, hechas por la dueña) → public/img/lia-aud-{escucha,respira,suelta,descansa,recibe,camina}.webp (1200px, ~140KB). Portadas de audio por etapa, portada grande del paso de hoy y miniaturas (11 ilustraciones en rotación). Etiqueta "Escucha a Lía" bajada junto al título (arriba tapaba la cara). Sin revisor: variante de un tipo ya aprobado (portadas); capturas audifonos-*-375.png.
+
+⏸️ CHECKPOINT (2026-12-11) — HOY ALIGERADO (pantalla principal)
+- Una sola misión arriba: carta de Lía (dice POR QUÉ hoy según el ánimo anterior, ya no repite minutos) → portada grande del paso (Lía con audífonos, "Paso 9 de 21 · 8 hechos · etapa", barra de avance que se dibuja) → CTA → "O suelta la carga" (con cansada/abrumada: "Hoy basta: suelta en 60 segundos").
+- Debajo, separado: ¿Cómo te sientes hoy? (píldora "Ayer" en el ánimo de ayer, segundo toque lo quita, respuesta en presente) + "Tu permiso de hoy →" (aparece al elegir).
+- Se quitaron los atajos Mi muro/Mi ruta (duplicaban la barra de abajo). FICHA-ARTE actualizada.
+- revisor-visual hoy-veredicto.md ronda 4: 36/40 · 17/20 LISTA. Pulido pendiente no bloqueante: explicar "Recuperarte"/"permiso" el primer día; tocar "Ayer" = registrar + abrir permiso.

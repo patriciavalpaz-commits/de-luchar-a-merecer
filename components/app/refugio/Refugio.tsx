@@ -217,8 +217,14 @@ export function Refugio({ usuario }: { usuario: Usuario }) {
 
   const claveHoy = claveDia(hoy);
 
+  // Tocar el ánimo ya elegido lo quita (se equivocó de botón).
   const elegirAnimo = (animo: AnimoId) =>
-    actualizar((d) => ({ ...d, dias: { ...d.dias, [claveHoy]: { ...d.dias[claveHoy], animo } } }));
+    actualizar((d) => {
+      const dia = { ...d.dias[claveHoy] };
+      if (dia.animo === animo) delete dia.animo;
+      else dia.animo = animo;
+      return { ...d, dias: { ...d.dias, [claveHoy]: dia } };
+    });
 
   const completarPaso = (n: number) => {
     actualizar((d) => ({
@@ -370,8 +376,7 @@ export function Refugio({ usuario }: { usuario: Usuario }) {
                 onPermiso={() => setVerPermiso(true)}
                 cartaLlego={!!llego}
                 onCarta={() => setVerCarta(true)}
-                irA={cambiarVista}
-              />
+                />
             )}
             {vista === 'ruta' && <Ruta datos={datos} hoy={hoy} onAbrirPaso={setPasoAbierto} />}
             {vista === 'muro' && <Muro datos={datos} hoy={hoy} />}
