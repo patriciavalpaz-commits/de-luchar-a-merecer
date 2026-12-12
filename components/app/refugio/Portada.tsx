@@ -9,34 +9,43 @@ import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { EtapaId } from './pasos';
 
-/** Ilustraciones de Lía por etapa: el ánimo de la imagen acompaña al del camino. */
+/** Audios de Lía por etapa: Lía con audífonos, en el gesto que va con el ánimo del camino. */
 const ILUSTRACIONES: Record<EtapaId, { src: string; foco: string }[]> = {
   1: [
-    { src: '/img/lia-ventana.webp', foco: '70% 30%' },
-    { src: '/img/lia-esperanza.webp', foco: '50% 18%' },
-    { src: '/img/lia-hero.webp', foco: '50% 22%' },
+    { src: '/img/lia-aud-escucha.webp', foco: '50% 12%' },
+    { src: '/img/lia-aud-recibe.webp', foco: '40% 16%' },
   ],
   2: [
-    { src: '/img/lia-respira.webp', foco: '50% 22%' },
-    { src: '/img/lia-hero.webp', foco: '50% 20%' },
-    { src: '/img/lia-libre.webp', foco: '50% 30%' },
+    { src: '/img/lia-aud-respira.webp', foco: '50% 12%' },
+    { src: '/img/lia-aud-descansa.webp', foco: '40% 22%' },
   ],
   3: [
-    { src: '/img/lia-libre.webp', foco: '50% 22%' },
-    { src: '/img/lia-esperanza.webp', foco: '50% 22%' },
-    { src: '/img/lia-hero.webp', foco: '50% 30%' },
+    { src: '/img/lia-aud-suelta.webp', foco: '50% 10%' },
+    { src: '/img/lia-aud-camina.webp', foco: '50% 6%' },
   ],
 };
 
 // Para las miniaturas y portadas de los 21 pasos: 5 ilustraciones × encuadres distintos,
 // de modo que dos pasos seguidos nunca se ven iguales.
 // (el retrato de primer plano no va: recortado en portada solo muestra medio rostro)
-const TODAS = ['/img/lia-ventana.webp', '/img/lia-esperanza.webp', '/img/lia-respira.webp', '/img/lia-hero.webp', '/img/lia-libre.webp'];
+const TODAS = [
+  '/img/lia-ventana.webp',
+  '/img/lia-aud-escucha.webp',
+  '/img/lia-esperanza.webp',
+  '/img/lia-aud-recibe.webp',
+  '/img/lia-respira.webp',
+  '/img/lia-aud-respira.webp',
+  '/img/lia-hero.webp',
+  '/img/lia-aud-descansa.webp',
+  '/img/lia-libre.webp',
+  '/img/lia-aud-suelta.webp',
+  '/img/lia-aud-camina.webp',
+];
 const ENCUADRES = ['50% 22%', '30% 30%', '72% 26%', '50% 48%'];
 
 export function ilustracionDePaso(n: number, etapa: EtapaId) {
   // Cada etapa arranca en una ilustración que va con su ánimo.
-  const inicio = etapa === 1 ? 0 : etapa === 2 ? 2 : 4;
+  const inicio = etapa === 1 ? 0 : etapa === 2 ? 4 : 8;
   const i = (inicio + (n - 1) * 2) % TODAS.length;
   return { src: TODAS[i], foco: ENCUADRES[Math.floor((n - 1) / TODAS.length) % ENCUADRES.length] };
 }
@@ -48,9 +57,10 @@ export function ilustracionDeEtapa(etapa: EtapaId, evitar?: string) {
 
 // La portada grande pide figura entera con horizonte (el primer plano queda para miniaturas).
 const PAISAJES = [
-  { src: '/img/lia-respira.webp', foco: '50% 30%' },
-  { src: '/img/lia-libre.webp', foco: '50% 26%' },
-  { src: '/img/lia-esperanza.webp', foco: '50% 24%' },
+  { src: '/img/lia-aud-respira.webp', foco: '50% 12%' },
+  { src: '/img/lia-aud-camina.webp', foco: '50% 6%' },
+  { src: '/img/lia-aud-suelta.webp', foco: '50% 10%' },
+  { src: '/img/lia-aud-descansa.webp', foco: '40% 22%' },
 ];
 
 export function portadaGrandeDePaso(n: number) {

@@ -162,3 +162,4 @@ Siguiente del paquete: 2) fondo de pantalla del día descargable.
 - Entradas: aviso en Hoy cuando llega, tarjeta "Tu carta al futuro" en Yo. Borrar avance incluye las cartas.
 - revisor-visual carta-veredicto.md ronda 4: 37/40 · 17/20 LISTA. Residuales menores: aire bajo "Léelas con calma"; 3 acciones al pie de Sellada.
 - Pendiente: imágenes de Lía con audífonos (la dueña las genera con los prompts del Escritorio → convertir a webp y usarlas en Portada); aligerar Hoy.
+- (2026-12-11) Imágenes de Lía con audífonos (6, hechas por la dueña) → public/img/lia-aud-{escucha,respira,suelta,descansa,recibe,camina}.webp (1200px, ~140KB). Portadas de audio por etapa, portada grande del paso de hoy y miniaturas (11 ilustraciones en rotación). Etiqueta "Escucha a Lía" bajada junto al título (arriba tapaba la cara). Sin revisor: variante de un tipo ya aprobado (portadas); capturas audifonos-*-375.png.

@@ -237,13 +237,14 @@ export function Ruta({ datos, hoy, onAbrirPaso }: { datos: Datos; hoy: Date; onA
           id={`audio-${etapaVista}`}
           src={ilustracionDeEtapa(etapaVista, siguienteN ? portadaGrandeDePaso(siguienteN).src : undefined).src}
           foco={ilustracionDeEtapa(etapaVista, siguienteN ? portadaGrandeDePaso(siguienteN).src : undefined).foco}
-          className="h-44"
+          className="h-52"
         >
-          <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--plum-deep)_55%,transparent)] px-3 py-1.5 text-[0.75rem] font-bold text-[var(--surface)] backdrop-blur-sm">
-            <Headphones className="size-3.5" aria-hidden="true" />
-            Escucha a Lía · {Math.round(AUDIOS[etapaVista].duracion / 60)} min
-          </span>
+          {/* La etiqueta va abajo, con el título: arriba le taparía la cara a Lía. */}
           <span className="absolute inset-x-0 bottom-0 p-4">
+            <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--plum-deep)_55%,transparent)] px-3 py-1.5 text-[0.75rem] font-bold text-[var(--surface)] backdrop-blur-sm">
+              <Headphones className="size-3.5" aria-hidden="true" />
+              Escucha a Lía · {Math.round(AUDIOS[etapaVista].duracion / 60)} min
+            </span>
             <span className="sobre-portada block text-[0.8125rem] font-semibold opacity-90">
               Etapa {etapaVista} · {etapa.nombre}
             </span>
