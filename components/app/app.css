@@ -358,3 +358,62 @@
 @media (prefers-reduced-motion: reduce) {
   .fondo-cargando { animation: none; }
 }
+
+/* PORTADAS — Lía en luz de atardecer (Portada.tsx) */
+.portada-atardecer {
+  background:
+    radial-gradient(120% 70% at 50% 35%, color-mix(in oklab, var(--sunset) 55%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in oklab, var(--sunset) 18%, transparent), color-mix(in oklab, var(--brand-plum) 14%, transparent));
+  mix-blend-mode: soft-light;
+}
+.portada-velo {
+  background: linear-gradient(0deg, color-mix(in oklab, var(--plum-deep) 92%, transparent) 0%, color-mix(in oklab, var(--plum-deep) 55%, transparent) 38%, transparent 68%);
+}
+.portada-velo-suave {
+  background: linear-gradient(0deg, color-mix(in oklab, var(--plum-deep) 45%, transparent), transparent 60%);
+}
+.portada-destello {
+  background: radial-gradient(circle, var(--surface) 0%, var(--sunset) 45%, transparent 75%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: destello 3.2s ease-in-out infinite;
+}
+@keyframes destello {
+  0%, 100% { opacity: 0; transform: scale(0.6); }
+  45% { opacity: 0.95; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portada-destello { animation: none; opacity: 0.7; }
+}
+/* Texto sobre portada: sombra suave para leerse sobre cualquier zona de la ilustración */
+.sobre-portada {
+  color: var(--surface);
+  text-shadow: 0 1px 12px color-mix(in oklab, var(--plum-deep) 70%, transparent);
+}
+.portada-velo-lado {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--plum-deep) 88%, transparent) 0%, color-mix(in oklab, var(--plum-deep) 60%, transparent) 50%, transparent 85%);
+}
+
+/* Halo de las cintas de luz: desenfoque real en px (no depende del viewBox) */
+.portada-cinta-halo {
+  filter: blur(8px);
+}
+.portada-cintas {
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--accent-on-dark) 80%, transparent));
+}
+/* En las portadas con título: se desvanecen antes de la franja del título y del play */
+.portada-cintas-amplia {
+  mask-image: linear-gradient(to bottom, black 48%, transparent 70%);
+}
+.portada-brillo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brillo-cinta 3.2s ease-in-out infinite;
+}
+@keyframes brillo-cinta {
+  0%, 100% { opacity: 0.55; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portada-brillo { animation: none; opacity: 0.9; }
+}
