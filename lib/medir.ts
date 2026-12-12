@@ -40,7 +40,7 @@ function sesion(): string {
 }
 
 /** Primer origen conocido (QR del cuaderno, anuncio, afiliado). No se pisa con visitas posteriores. */
-function origen(): string | null {
+export function origen(): string | null {
   const l = almacen('local');
   const url = new URL(window.location.href);
   const nuevo = url.searchParams.get('origen') ?? url.searchParams.get('utm_source') ?? url.searchParams.get('sck');

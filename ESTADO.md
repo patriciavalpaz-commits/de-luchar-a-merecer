@@ -188,3 +188,11 @@ Siguiente del paquete: 2) fondo de pantalla del día descargable.
 - 2026-12-12: cuaderno v2 (84 págs, con puentes a Mi Refugio) subido a Hotmart por la dueña.
 - 2026-12-12: lección de bienvenida de Hotmart corregida por la dueña (código de números + enlace https://delucharamerecer.com/app/entrar).
 - 2026-12-12: pendientes de Hotmart CERRADOS por la dueña: nombre de productora = Patricia Valdez Paz; símbolos markdown quitados de la descripción del cuaderno. Próximo paso propuesto: plan de adquisición (/adquisicion).
+
+## Adquisición (2026-12-12)
+- ETAPA 0 (0 ventas reales, $0 de presupuesto, cuenta de marca en IG/FB, la dueña NO sale a cámara).
+- CANAL PRINCIPAL: orgánico en la cuenta de la marca con Lía como cara (2 carruseles + 1 reel por semana, 20-22 h) + historias diarias para recoger frases VoC + grupos de Facebook (ayudar primero, enlace solo si piden). Destino: landing del cuaderno.
+- Postergados a propósito: paid (sin presupuesto, sin prueba social ni píxel) y afiliados (activar tras las primeras ventas; ticket bajo = comisión chica).
+- Medición: enlaces con ?origen=ig_bio | fb_pagina | ig_historia | fb_grupo | wa. NUEVO: MedirCheckout copia el origen al checkout de Hotmart como `sck` (probado: ...&sck=ig_bio), así el reporte de ventas de Hotmart dice el canal.
+- Materiales en `De Luchar a Merecer/contenido-redes/`: plan 4 semanas, bio/grupos/testimonios, semana-1 y semana-2 listas (4 carruseles PNG 1080x1350 + 2 reels MP4 1080x1920 con voz de Lía y subtítulos sincronizados a las pausas). Fuente regenerable en `_fuente/` (carruseles.js, reels.js, armar-reels.js, tokens-redes.css).
+- Próximo: tras la semana 2, leer guardados/compartidos/clics/ventas por sck → armar semanas 3-4; meter los testimonios reales en la landing; completar FICHA-AVATAR con las respuestas de historias.
