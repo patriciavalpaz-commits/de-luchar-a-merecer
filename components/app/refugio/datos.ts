@@ -33,7 +33,49 @@ export type Datos = {
   guardados?: string[];
   /** Permisos escritos por ella. */
   propios?: Propio[];
+  /** Cartas a su yo de dentro de 3 meses. */
+  cartas?: CartaFutura[];
 };
+
+export type CartaFutura = {
+  id: string;
+  /** Día en que la escribió (AAAA-MM-DD). */
+  escrita: string;
+  /** Día en que se abre. */
+  abre: string;
+  texto: string;
+  /** Día en que la leyó (ya no está sellada). */
+  leida?: string;
+};
+
+/** La carta se abre tres meses después (mismo día del mes; si no existe, el último del mes). */
+export function fechaDeApertura(hoy: Date): Date {
+  const d = new Date(hoy.getFullYear(), hoy.getMonth() + 3, 1);
+  const ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(hoy.getDate(), ultimo));
+  return d;
+}
+
+export function fechaDeClave(k: string): Date {
+  const [a, m, d] = k.split('-').map(Number);
+  return new Date(a, m - 1, d);
+}
+
+/** La que sigue cerrada esperando su día. */
+export function cartaSellada(d: Datos, hoy: Date): CartaFutura | undefined {
+  const k = claveDia(hoy);
+  return (d.cartas ?? []).find((c) => !c.leida && c.abre > k);
+}
+
+/** La que ya llegó y todavía no abre. */
+export function cartaQueLlego(d: Datos, hoy: Date): CartaFutura | undefined {
+  const k = claveDia(hoy);
+  return (d.cartas ?? []).find((c) => !c.leida && c.abre <= k);
+}
+
+export function cartasLeidas(d: Datos): CartaFutura[] {
+  return (d.cartas ?? []).filter((c) => c.leida).sort((a, b) => (a.escrita < b.escrita ? 1 : -1));
+}
 
 export function datosVacios(hoy: Date): Datos {
   return { inicio: claveDia(hoy), hechos: {}, dias: {} };
@@ -52,6 +94,12 @@ export function normalizar(d: Partial<Datos> | null | undefined, hoy: Date): Dat
     guardados: Array.isArray(d?.guardados) ? d.guardados.filter((x) => typeof x === 'string') : [],
     propios: Array.isArray(d?.propios)
       ? d.propios.filter((x): x is Propio => !!x && typeof x.id === 'string' && typeof x.texto === 'string')
+      : [],
+    cartas: Array.isArray(d?.cartas)
+      ? d.cartas.filter(
+          (x): x is CartaFutura =>
+            !!x && typeof x.id === 'string' && typeof x.texto === 'string' && typeof x.escrita === 'string' && typeof x.abre === 'string',
+        )
       : [],
   };
 }
@@ -93,7 +141,14 @@ export function mezclarDatos(a: Datos, b: Datos): Datos {
   const guardados = [...new Set([...(b.guardados ?? []), ...(a.guardados ?? [])])];
   const propios = [...(b.propios ?? [])];
   for (const p of a.propios ?? []) if (!propios.some((x) => x.id === p.id)) propios.push(p);
-  return { inicio: a.inicio < b.inicio ? a.inicio : b.inicio, hechos, dias, guardados, propios };
+  // Cartas: ninguna se pierde; si se leyó en cualquiera de los dos lados, queda leída.
+  const cartas = [...(b.cartas ?? [])];
+  for (const c of a.cartas ?? []) {
+    const i = cartas.findIndex((x) => x.id === c.id);
+    if (i === -1) cartas.push(c);
+    else cartas[i] = { ...cartas[i], ...c, leida: cartas[i].leida ?? c.leida };
+  }
+  return { inicio: a.inicio < b.inicio ? a.inicio : b.inicio, hechos, dias, guardados, propios, cartas };
 }
 
 export const ETAPAS: { id: 1 | 2 | 3; nombre: string; rango: string; desde: number; hasta: number }[] = [

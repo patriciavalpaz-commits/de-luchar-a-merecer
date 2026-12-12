@@ -27,6 +27,7 @@ import {
   type Respuestas,
 } from "../onboarding/contenido";
 import { claveDia, fechaLarga } from "../../medidor/contenido";
+import { Sobre } from "./CartaVista";
 import {
   cartaDeHoy,
   cuantosHechos,
@@ -63,6 +64,8 @@ export function Hoy({
   irA,
   permisoDicho,
   onPermiso,
+  cartaLlego,
+  onCarta,
 }: {
   datos: Datos;
   hoy: Date;
@@ -73,6 +76,8 @@ export function Hoy({
   irA: (v: "ruta" | "muro") => void;
   permisoDicho: boolean;
   onPermiso: () => void;
+  cartaLlego: boolean;
+  onCarta: () => void;
 }) {
   const reduce = useReducedMotion();
   const entrada = (i: number) =>
@@ -117,6 +122,30 @@ export function Hoy({
           </h1>
         </div>
       </motion.header>
+
+      {/* El día que llega su carta al futuro, es lo primero que ve */}
+      {cartaLlego && (
+        <motion.button
+          type="button"
+          onClick={onCarta}
+          className="permiso-carta mt-4 flex w-full items-center gap-3 p-3 text-left transition-transform duration-100 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-plum)]"
+          {...entrada(1)}
+        >
+          <span className="w-20 shrink-0">
+            <Sobre />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-[family-name:var(--font-display)] text-[1.0625rem] leading-snug font-bold text-[var(--text-primary)]">
+              Llegó tu carta
+            </span>
+            <span className="block text-[0.8125rem] text-balance text-[var(--text-secondary)]">La tú de hace 3 meses te escribió</span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 text-[0.875rem] font-bold text-[var(--brand-plum)]">
+            Abrir
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </span>
+        </motion.button>
+      )}
 
       {/* La carta de Lía */}
       <motion.article

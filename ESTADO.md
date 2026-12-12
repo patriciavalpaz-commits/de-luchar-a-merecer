@@ -147,3 +147,18 @@ Siguiente del paquete: 2) fondo de pantalla del día descargable.
 - Pendiente dueña: webhook de Hotmart + HOTTOK, compra de prueba real.
 - Fondo de pantalla del día (paquete 2/4) HECHO: fondo.ts dibuja 1080×2340 en canvas en el celular (sin servidor); VistaFondo en la capa del permiso (entrada: botón principal tras decirlo). Celular → hoja de compartir del sistema; computadora → descarga. Revisor fondo-veredicto.md ronda 3: 36/40 · 17/20 LISTA. Corazón renombrado a Favorito; Capa con ranura izquierda (volver en la fila de la X).
 - Siguiente del paquete: 4) estilo imagen Lía con audífonos para portadas de audios/planes; 3) carta al yo futuro. Mejora pendiente menor: Mis permisos con mucho vacío abajo.
+
+⏸️ CHECKPOINT (2026-12-11) — PORTADAS ILUSTRADAS (paquete 4/4) publicadas, commit 5921185
+- `components/app/refugio/Portada.tsx`: Lía con tinte de atardecer, cintas de luz torcidas con brillos de 4 puntas (juego "amplia" con máscara antes del título; "compacta" para Hoy), destellos solo en cielo/bordes. Animadas con pathLength, estáticas con reduced-motion.
+- Mi ruta: paso de hoy = portada grande (ilustraciones de cuerpo entero con horizonte, `portadaGrandeDePaso`), resto con miniatura de 64px (5 ilustraciones × 4 encuadres, sin repetir seguidas), audio de Lía por etapa con ReproductorLia (los mismos de los QR del cuaderno). Se quitó el botón duplicado "Hacer mi paso de hoy".
+- Hoy: tarjeta ciruela con la ilustración a la derecha, tocable (tabIndex -1, el CTA es el equivalente accesible) y pegada al botón "Empezar".
+- revisor-visual (6 rondas): CRAFT del paquete 16/20 ✓ · USABILIDAD 31/40 de la pantalla completa Hoy+Ruta ✗ — la brecha no son las portadas (0 defectos) sino la densidad general de Hoy (carta, 4 ánimos, permiso, 2 accesos, paso, CTA, suelta la carga). PENDIENTE: aligerar Hoy en una pasada propia.
+- Usuario de prueba borrado.
+- Siguiente: proponer a la dueña prompts para generar a Lía con audífonos (gratis en su ChatGPT) → paquete 3: carta al yo de dentro de 3 meses.
+
+⏸️ CHECKPOINT (2026-12-11) — CARTA A LA TÚ DE DENTRO DE 3 MESES (paquete 3/4) — PAQUETE DE VALOR COMPLETO
+- `CartaVista.tsx` (capa): Escribir (inicios sugeridos, mínimo 30 letras con aviso "Faltan N letras", máx 1200) · Sellada (cuenta regresiva, corregir solo el mismo día) · Llegó (sobre que se abre: solapa gira 0.4 s → la carta sube; "Desde que la escribiste": pasos y flores reales) · Mis cartas leídas.
+- Datos: `datos.cartas` (CartaFutura {id, escrita, abre, texto, leida?}); abre = +3 meses (último día del mes si no existe). Corregir reemplaza el texto por id (nunca borra); mezclarDatos une por id y conserva leida.
+- Entradas: aviso en Hoy cuando llega, tarjeta "Tu carta al futuro" en Yo. Borrar avance incluye las cartas.
+- revisor-visual carta-veredicto.md ronda 4: 37/40 · 17/20 LISTA. Residuales menores: aire bajo "Léelas con calma"; 3 acciones al pie de Sellada.
+- Pendiente: imágenes de Lía con audífonos (la dueña las genera con los prompts del Escritorio → convertir a webp y usarlas en Portada); aligerar Hoy.

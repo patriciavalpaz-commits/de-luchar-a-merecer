@@ -417,3 +417,34 @@
 @media (prefers-reduced-motion: reduce) {
   .portada-brillo { animation: none; opacity: 0.9; }
 }
+
+/* ── Carta para la tú de dentro de 3 meses: el sobre ── */
+.sobre {
+  container-type: inline-size;
+  perspective: 900px;
+  filter: drop-shadow(0 18px 24px color-mix(in oklab, var(--brand-plum) 28%, transparent));
+}
+.sobre-fondo {
+  border-radius: 20px;
+  background: color-mix(in oklab, var(--sunset) 55%, var(--surface));
+  border: 1px solid var(--border-sand);
+}
+.sobre-frente {
+  border-radius: 20px;
+  background:
+    linear-gradient(to top right, color-mix(in oklab, var(--sunset) 35%, var(--surface)) 50%, transparent 50.5%) left bottom / 51% 100% no-repeat,
+    linear-gradient(to top left, color-mix(in oklab, var(--sunset) 30%, var(--surface)) 50%, transparent 50.5%) right bottom / 51% 100% no-repeat,
+    linear-gradient(to bottom, transparent 40%, var(--surface) 40.5%);
+  /* sin borde propio: el contorno lo dibuja .sobre-fondo, así no queda costura entre capas */
+}
+.sobre-solapa {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(180deg, var(--sunset), color-mix(in oklab, var(--sunset) 70%, var(--accent-on-dark)));
+}
+.sobre-sello {
+  font-size: 11cqw;
+  color: var(--accent-on-dark);
+  background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--brand-plum) 75%, var(--surface)), var(--plum-deep));
+  box-shadow: 0 4px 10px -2px var(--plum-deep), inset 0 0 0 3px color-mix(in oklab, var(--accent-on-dark) 35%, transparent);
+}

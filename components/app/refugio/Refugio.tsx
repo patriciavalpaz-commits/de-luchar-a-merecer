@@ -11,7 +11,21 @@ import { useRouter } from 'next/navigation';
 import { Flower, Home, Map, UserRound, WifiOff, type LucideIcon } from 'lucide-react';
 import { CLAVE_BIENVENIDA, leerRespuestas, type AnimoId, type Respuestas } from '../onboarding/contenido';
 import { claveDia } from '../../medidor/contenido';
-import { claveDe, guardarDatos, leerDatos, mezclarDatos, normalizar, pasoPorNumero, type Datos } from './datos';
+import {
+  cartaQueLlego,
+  cartaSellada,
+  cartasLeidas,
+  claveDe,
+  esFlor,
+  fechaDeApertura,
+  guardarDatos,
+  leerDatos,
+  mezclarDatos,
+  normalizar,
+  pasoPorNumero,
+  type Datos,
+} from './datos';
+import { CartaVista, type AccionesCarta } from './CartaVista';
 import { borrarNube, cerrarSesion, leerNube, subirNube, type Usuario } from './nube';
 import { Hoy } from './Hoy';
 import { Ruta } from './Ruta';
@@ -98,6 +112,7 @@ export function Refugio({ usuario }: { usuario: Usuario }) {
   const [pasoAbierto, setPasoAbierto] = useState<number | null>(null);
   const [suelta, setSuelta] = useState(false);
   const [verPermiso, setVerPermiso] = useState(false);
+  const [verCarta, setVerCarta] = useState(false);
   const [celebrar, setCelebrar] = useState<number | null>(null);
 
   const datosRef = useRef(datos);
@@ -300,6 +315,25 @@ export function Refugio({ usuario }: { usuario: Usuario }) {
 
   const paso = pasoAbierto ? pasoPorNumero(pasoAbierto) : undefined;
 
+  // ── Carta para la tú de dentro de 3 meses ──
+  const sellada = cartaSellada(datos, hoy);
+  const llego = cartaQueLlego(datos, hoy);
+  const leidas = cartasLeidas(datos);
+  const accionesCarta: AccionesCarta = {
+    onSellar: (texto) => {
+      const id = `c${Date.now().toString(36)}`;
+      actualizar((d) => ({
+        ...d,
+        cartas: [...(d.cartas ?? []), { id, texto, escrita: claveHoy, abre: claveDia(fechaDeApertura(hoy)) }],
+      }));
+    },
+    onCorregir: (id, texto) =>
+      actualizar((d) => ({ ...d, cartas: (d.cartas ?? []).map((c) => (c.id === id && !c.leida ? { ...c, texto } : c)) })),
+    onLeer: (id) =>
+      actualizar((d) => ({ ...d, cartas: (d.cartas ?? []).map((c) => (c.id === id && !c.leida ? { ...c, leida: claveHoy } : c)) })),
+  };
+  const estadoCarta = { sellada, llego, leidas: leidas.length };
+
   return (
     <div className="app-fondo flex min-h-dvh flex-col">
       <main className="mx-auto w-full max-w-md flex-1 px-4 pt-6 pb-32">
@@ -334,6 +368,8 @@ export function Refugio({ usuario }: { usuario: Usuario }) {
                 onSuelta={() => setSuelta(true)}
                 permisoDicho={!!datos.dias[claveHoy]?.dicho}
                 onPermiso={() => setVerPermiso(true)}
+                cartaLlego={!!llego}
+                onCarta={() => setVerCarta(true)}
                 irA={cambiarVista}
               />
             )}
@@ -346,6 +382,8 @@ export function Refugio({ usuario }: { usuario: Usuario }) {
                 respuestas={respuestas}
                 email={usuario.email}
                 onNombre={cambiarNombre}
+                carta={estadoCarta}
+                onCarta={() => setVerCarta(true)}
                 onBorrarTodo={borrarTodo}
                 onCerrarSesion={salir}
               />
@@ -402,6 +440,19 @@ export function Refugio({ usuario }: { usuario: Usuario }) {
         guardados={guardadosIds}
         todos={todosPermisos}
         acciones={accionesPermiso}
+      />
+      <CartaVista
+        abierta={verCarta}
+        onCerrar={() => setVerCarta(false)}
+        hoy={hoy}
+        sellada={sellada}
+        llego={llego}
+        leidas={leidas}
+        caminadoDesde={(dia) => ({
+          pasos: Object.values(datos.hechos).filter((k) => k >= dia).length,
+          flores: Object.entries(datos.dias).filter(([k, reg]) => k >= dia && esFlor(reg)).length,
+        })}
+        acciones={accionesCarta}
       />
       <Suelta abierta={suelta} onCerrar={() => setSuelta(false)} onTerminar={terminarSuelta} />
       <Celebracion

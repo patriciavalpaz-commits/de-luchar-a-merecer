@@ -5,16 +5,20 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronRight, FileText, LogOut, Mail, Pencil, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
+import { ChevronRight, FileText, PenLine, LogOut, Mail, Pencil, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
 import { momentoCorto, nombreVisible, type Respuestas } from '../onboarding/contenido';
 import { Contador } from './Contador';
-import { cuantosHechos, flores, minutosParaTi, type Datos } from './datos';
+import { cuantosHechos, fechaDeApertura, fechaDeClave, flores, minutosParaTi, type CartaFutura, type Datos } from './datos';
+import { Sobre } from './CartaVista';
 
 export function Yo({
   datos,
+  hoy,
   respuestas,
   email,
   onNombre,
+  carta,
+  onCarta,
   onBorrarTodo,
   onCerrarSesion,
 }: {
@@ -22,6 +26,8 @@ export function Yo({
   hoy: Date;
   respuestas: Respuestas | null;
   onNombre: (n: string) => void;
+  carta: { sellada?: CartaFutura; llego?: CartaFutura; leidas: number };
+  onCarta: () => void;
   email: string;
   onBorrarTodo: () => void;
   onCerrarSesion: () => Promise<void>;
@@ -101,6 +107,44 @@ export function Yo({
             <p className="mt-1 text-[0.8125rem] text-[var(--text-secondary)]">{t}</p>
           </div>
         ))}
+      </section>
+
+      <section aria-labelledby="tu-carta" className="mt-6">
+        <h2 id="tu-carta" className="text-[0.8125rem] font-bold tracking-[0.14em] text-[var(--text-tertiary)] uppercase">
+          Tu carta al futuro
+        </h2>
+        <button
+          type="button"
+          onClick={onCarta}
+          className="permiso-carta mt-2 flex w-full items-center gap-4 p-4 text-left transition-transform duration-100 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-plum)]"
+        >
+          <span className="w-24 shrink-0">
+            <Sobre />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-[family-name:var(--font-display)] text-[1.125rem] leading-snug font-bold text-balance text-[var(--text-primary)]">
+              {carta.llego
+                ? 'Llegó tu carta'
+                : carta.sellada
+                  ? `Se abre el ${fechaDeClave(carta.sellada.abre).toLocaleDateString('es', { day: 'numeric', month: 'long' })}`
+                  : `Escríbele a la tú de ${fechaDeApertura(hoy).toLocaleDateString('es', { month: 'long' })}`}
+            </span>
+            <span className="mt-1 block text-[0.8125rem] leading-snug text-[var(--text-secondary)]">
+              {carta.llego
+                ? 'La tú de hace 3 meses te dejó unas palabras.'
+                : carta.sellada
+                  ? 'Tu carta está sellada. Lía te la entrega ese día.'
+                  : 'Queda sellada 3 meses y tu refugio te la devuelve.'}
+            </span>
+            {!carta.sellada && !carta.llego && (
+              <span className="mt-2 inline-flex items-center gap-1 text-[0.875rem] font-bold text-[var(--brand-plum)]">
+                <PenLine className="size-4" aria-hidden="true" />
+                Escribir mi carta
+              </span>
+            )}
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-[var(--text-tertiary)]" aria-hidden="true" />
+        </button>
       </section>
 
       <section aria-labelledby="ajustes" className="mt-6">
@@ -188,7 +232,7 @@ export function Yo({
               ¿Borrar tu camino y tu muro?
             </p>
             <p className="mt-1 text-[0.875rem] text-[var(--text-secondary)]">
-              Se borran tus pasos hechos, tus flores y tus minutos, en este celular y en tu cuenta. No se puede deshacer.
+              Se borran tus pasos hechos, tus flores, tus minutos y tus cartas, en este celular y en tu cuenta. No se puede deshacer.
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button type="button" className="btn-suave" onClick={() => setConfirmar(false)}>
