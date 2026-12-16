@@ -8,8 +8,8 @@ export const metadata: Metadata = {
 };
 
 async function ConAviso({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { error } = await searchParams;
-  return <Entrar errorEnlace={error === 'enlace'} />;
+  const { error, ir } = await searchParams;
+  return <Entrar errorEnlace={error === 'enlace'} destino={ir === 'admin' ? '/admin' : '/app/refugio'} />;
 }
 
 export default function EntrarPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

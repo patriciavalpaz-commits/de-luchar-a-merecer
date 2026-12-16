@@ -1,7 +1,7 @@
 # FICHA DE AVATAR — De Luchar a Merecer
 
-- Estado: BORRADOR (4 frases VoC con fuente de 10 requeridas — completar con los comentarios y
-  respuestas de historias del plan de 7 días de Facebook; en BORRADOR no se deriva copy final)
+- Estado: APROBADA por la dueña el 2026-12-13 (en el chat: "apruebo"). Las frases VoC aún vienen de
+  fuentes públicas (4 de 10): sumar frases reales de comentarios/DM a medida que lleguen.
 
 ## El avatar (cliente ideal — UNA persona concreta)
 - Arquetipo: "La que sostiene el cielo sola" · Edad: 30-45 (núcleo 35-42) · Situación: trabaja (empleada
@@ -63,4 +63,4 @@
 ## Cierre
 - INVENTARIO DE PRUEBA DÍA-1: tablero de marca, 7 publicaciones de Facebook, muestra del capítulo 2; sin testimonios aún
 - ¿Hubo entrevistas del 44?: NO → sustituto: encuestas de historias + comentarios del plan de 7 días
-- Fecha de cierre: 2026-12-03 (borrador) · Aprobada por el usuario: NO
+- Fecha de cierre: 2026-12-03 (borrador) · Aprobada por el usuario: SÍ (2026-12-13)

@@ -55,7 +55,8 @@ function Aviso({ id, texto }: { id: string; texto: string }) {
   );
 }
 
-export function Entrar({ errorEnlace }: { errorEnlace: boolean }) {
+/** destino: a dónde va después de entrar (solo rutas internas conocidas). */
+export function Entrar({ errorEnlace, destino = '/app/refugio' }: { errorEnlace: boolean; destino?: '/app/refugio' | '/admin' }) {
   const reduce = useReducedMotion();
   const router = useRouter();
   const [paso, setPaso] = useState<Paso>('correo');
@@ -73,9 +74,9 @@ export function Entrar({ errorEnlace }: { errorEnlace: boolean }) {
     supabaseNavegador()
       .auth.getSession()
       .then(({ data }) => {
-        if (data.session) router.replace('/app/refugio');
+        if (data.session) router.replace(destino);
       });
-  }, [router]);
+  }, [router, destino]);
 
   useEffect(() => {
     if (espera <= 0) return;
@@ -140,7 +141,7 @@ export function Entrar({ errorEnlace }: { errorEnlace: boolean }) {
         return;
       }
       track('login_completado', { via: 'codigo' });
-      router.replace('/app/refugio');
+      router.replace(destino);
     } catch {
       setError(SIN_CONEXION);
     } finally {
