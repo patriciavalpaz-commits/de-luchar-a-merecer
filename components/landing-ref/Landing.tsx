@@ -23,8 +23,10 @@ import {
   MessageCircleHeart,
   Moon,
   PenLine,
+  Quote,
   ShieldCheck,
   Sparkles,
+  Star,
   Sun,
 } from "lucide-react";
 import { AudioLia } from "./AudioLia";
@@ -79,6 +81,27 @@ function Kicker({
     </p>
   );
 }
+
+// Opiniones REALES de clientas del cuaderno (dic-2026), publicadas con su permiso y solo con
+// nombre e inicial. Texto literal; solo se corrigieron acentos. En la de Juana se omitió con […]
+// la palabra "esta app" (habla del cuaderno). Estrellas SOLO donde la clienta las dio.
+const OPINIONES = [
+  {
+    nombre: "Fabiana P.",
+    texto: "Me encantó muchísimo sus colores, y la secuencia súper práctica. Me gusta leer y los audios muy buenos.",
+    estrellas: 0,
+  },
+  {
+    nombre: "Yessenia P.",
+    texto: "Me gustó mucho, sinceramente, me encantó.",
+    estrellas: 5,
+  },
+  {
+    nombre: "Juana H.",
+    texto: "Yo soy muy susceptible, pero […] sinceramente me tocó. Solo puedo decir gracias.",
+    estrellas: 0,
+  },
+];
 
 const DOLORES = [
   { icon: Hand, texto: "¿Dices «yo lo hago» aunque ya no puedas más?" },
@@ -574,6 +597,51 @@ export function Landing() {
           <div className="mt-10 flex justify-center px-6">
             <Cta>Quiero soltar la carga</Cta>
           </div>
+        </section>
+
+        {/* ── OPINIONES REALES ── */}
+        <section className="bg-(--l-secondary) px-6 py-16" aria-labelledby="t-opiniones">
+          <div className="text-center">
+            <Kicker>Lo que dicen</Kicker>
+            <h2 id="t-opiniones" className="l-serif mt-2 text-3xl font-bold md:text-4xl">
+              Mujeres que ya{" "}
+              <span className="text-(--l-gold-display)">empezaron su cuaderno</span>
+            </h2>
+          </div>
+          <ul className="mx-auto mt-10 grid max-w-5xl gap-4 md:grid-cols-3">
+            {OPINIONES.map((o, i) => (
+              <RevelarLi key={o.nombre} retraso={i * 0.08}>
+                <figure
+                  className={`flex h-full flex-col rounded-3xl border p-6 shadow-(--l-shadow-soft) ${
+                    i === 1
+                      ? "border-transparent [background:var(--l-hairline-oro)]"
+                      : "border-(--l-border) bg-(--l-card)"
+                  }`}
+                >
+                  <span className="flex size-10 items-center justify-center rounded-full bg-(--l-muted) text-(--l-gold-text)">
+                    <Quote className="size-5" aria-hidden="true" />
+                  </span>
+                  {o.estrellas > 0 && (
+                    <p className="mt-4 flex gap-1 text-(--l-gold)" aria-label={`${o.estrellas} de 5 estrellas`}>
+                      {Array.from({ length: o.estrellas }, (_, k) => (
+                        <Star key={k} className="size-4 fill-current" aria-hidden="true" />
+                      ))}
+                    </p>
+                  )}
+                  <blockquote className="l-serif mt-4 flex-1 text-lg leading-relaxed">
+                    «{o.texto}»
+                  </blockquote>
+                  <figcaption className="mt-4 text-sm">
+                    <span className="font-bold">{o.nombre}</span>
+                    <span className="text-(--l-muted-fg)"> · clienta del cuaderno</span>
+                  </figcaption>
+                </figure>
+              </RevelarLi>
+            ))}
+          </ul>
+          <p className="mt-6 text-center text-xs text-(--l-muted-fg)">
+            Opiniones reales, compartidas con su permiso.
+          </p>
         </section>
 
         {/* ── LA OFERTA ── */}

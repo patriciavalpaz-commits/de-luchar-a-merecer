@@ -215,3 +215,8 @@ Siguiente del paquete: 2) fondo de pantalla del día descargable.
 - ⚠️ Pendiente de la dueña: agregar cuaderno y kit al webhook de Hotmart (misma URL y eventos) y pasar sus ID de producto → insertar 'producto_unico:<id>'.
 - Nota: paywall_visto se dispara al montar (no por viewport) y se puede llegar al paywall sin pasar por las preguntas; el panel oculta % >100.
 - Pendiente sin respuesta: tarjeta de opiniones en la app (paso 5).
+
+## Opiniones reales en la landing (2026-12-15)
+- 3 opiniones de clientas del cuaderno (Fabiana P., Yessenia P. con 5★, Juana H.), con permiso confirmado por la dueña para publicar con nombre. Sección "Lo que dicen" antes de la oferta (components/landing-ref/Landing.tsx, const OPINIONES). Literal salvo acentos; en Juana se omitió "esta app" con […].
+- Render: docs/revisiones/opiniones-375.png · opiniones-1440.png · tsc ✓ lint ✓ build ✓.
+- Aprendizaje: 2 de 3 piden MÚSICA de fondo como complemento → candidata a mejora del kit/bono (no decidido).
