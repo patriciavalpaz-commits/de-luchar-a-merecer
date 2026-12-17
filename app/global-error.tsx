@@ -1,9 +1,15 @@
 'use client';
 
+import { useEffect } from 'react';
 import './globals.css';
+import { reportarError } from '@/lib/errores';
 
 // Último recurso: si falla hasta el marco de la página, se muestra esto (sin depender de nada más).
-export default function ErrorGlobal({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ErrorGlobal({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useEffect(() => {
+    reportarError('pagina', error);
+  }, [error]);
+
   return (
     <html lang="es">
       <body className="app-fondo flex min-h-dvh items-center justify-center px-4">

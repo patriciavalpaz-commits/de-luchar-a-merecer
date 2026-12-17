@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Home, RotateCcw } from 'lucide-react';
 import { PaginaAviso } from '@/components/aviso/PaginaAviso';
+import { reportarError } from '@/lib/errores';
 
 // Cualquier fallo dentro de la web cae aquí: la clienta ve un aviso amable, no una pantalla en blanco.
 export default function ErrorDePagina({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -11,6 +12,7 @@ export default function ErrorDePagina({ error, reset }: { error: Error & { diges
 
   useEffect(() => {
     console.error('Fallo de página', error.digest ?? error.message);
+    reportarError('pagina', error.digest ? `${error.message} (ref. ${error.digest})` : error);
   }, [error]);
 
   return (

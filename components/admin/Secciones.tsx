@@ -347,15 +347,26 @@ const NOMBRE_ACCION: Record<string, string> = {
   guardar_gasto: 'Anotaste un gasto por canal',
 };
 
+const DONDE_ERROR: Record<'navegador' | 'pagina' | 'servidor', string> = {
+  navegador: 'en el teléfono o computadora de alguien',
+  pagina: 'una página no cargó',
+  servidor: 'en el servidor',
+};
+
 export function Salud({ d }: { d: DatosPanel }) {
   const s = d.salud;
+  const errores = d.errores_web;
   const lineas: { ok: boolean | null; texto: string }[] = [
     { ok: !!s.ultimo_evento, texto: `Última visita medida: ${haceCuanto(s.ultimo_evento)}` },
     { ok: !!s.ultimo_aviso_hotmart, texto: `Último aviso de Hotmart: ${haceCuanto(s.ultimo_aviso_hotmart)}` },
     { ok: s.hotmart_errores_7d === 0, texto: s.hotmart_errores_7d === 0 ? 'Avisos de Hotmart sin errores esta semana' : `${s.hotmart_errores_7d} aviso(s) de Hotmart con error esta semana` },
     { ok: s.productos_unicos_conectados > 0, texto: s.productos_unicos_conectados > 0 ? 'Cuaderno y kit conectados a Hotmart' : 'Cuaderno y kit aún sin conectar a Hotmart' },
     { ok: true, texto: `${fmtNum(s.correos_mes)} ${s.correos_mes === 1 ? 'correo automático enviado' : 'correos automáticos enviados'} este mes` },
-    { ok: null, texto: 'Errores técnicos de la web: Sin datos (todavía no se registran solos)' },
+    errores == null
+      ? { ok: null, texto: 'Errores técnicos de la web: Sin datos (no pude leer el registro)' }
+      : errores.total === 0
+        ? { ok: true, texto: 'La web no tuvo errores técnicos este mes' }
+        : { ok: false, texto: `${fmtNum(errores.total)} ${errores.total === 1 ? 'error técnico' : 'errores técnicos'} de la web este mes (${fmtNum(errores.distintos)} ${errores.distintos === 1 ? 'distinto' : 'distintos'})` },
   ];
   return (
     <div className="flex flex-col gap-6">
@@ -403,6 +414,30 @@ export function Salud({ d }: { d: DatosPanel }) {
           )}
         </Tarjeta>
       </div>
+
+      <Tarjeta titulo="Errores técnicos de la web" ayuda="Fallos que vio alguna visitante o clienta, agrupados (los 5 más recientes del mes). Se anotan solos.">
+        {errores == null ? (
+          <div className="mt-3"><SinDatos por="No pude leer el registro de errores. Toca «Actualizar» en un momento." /></div>
+        ) : errores.recientes.length === 0 ? (
+          <p className="mt-3 text-[0.875rem] text-[var(--text-secondary)]">Ninguno este mes. Si alguna vez falla algo, aparece aquí solo, sin que nadie te avise.</p>
+        ) : (
+          <>
+            <p className="mt-3 text-[0.875rem] leading-relaxed text-[var(--text-secondary)]">
+              Si un error se repite muchas veces, o aparece en una página que empieza con /app (donde entran tus clientas), avísale a quien te ayuda con la web y pásale lo que dice aquí.
+            </p>
+            <ul className="mt-3 flex flex-col gap-2 text-[0.8125rem]">
+              {errores.recientes.map((e) => (
+                <li key={`${e.fecha}-${e.mensaje}`} className="border-t border-[var(--border-sand)] pt-2 first:border-0 first:pt-0">
+                  <span className="font-semibold">{fechaCorta(e.fecha)}</span> · {DONDE_ERROR[e.donde]}
+                  {e.veces > 1 && <> · <span className="font-semibold">{fmtNum(e.veces)} veces</span></>}
+                  {e.ruta && <span className="block break-words text-[var(--text-secondary)]">Página: {e.ruta}</span>}
+                  <span className="block break-words text-[var(--text-tertiary)]">{e.mensaje}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Tarjeta>
 
       <Tarjeta titulo="Costo de inteligencia artificial">
           <p className="mt-3 text-[0.875rem] leading-relaxed text-[var(--text-secondary)]">No aplica: tu app no usa inteligencia artificial de pago. La guía con la que hablan tus clientas se abre en otra página, así que no te genera costo aquí.</p>

@@ -9,7 +9,7 @@ import { useSearchParams } from 'next/navigation';
 import { motion, useReducedMotion } from 'motion/react';
 import { AlertTriangle, ChevronLeft, Loader2, ChevronRight, RefreshCw } from 'lucide-react';
 import { supabaseNavegador } from '@/lib/supabase/navegador';
-import { nombreMes, haceCuanto, type DatosPanel, type Seccion } from './tipos';
+import { nombreMes, haceCuanto, type DatosPanel, type ErroresWeb, type Seccion } from './tipos';
 import { Canales, Resumen, Salud, Uso, Ventas } from './Secciones';
 import { Clientas } from './Clientas';
 import { Costos } from './Costos';
@@ -39,9 +39,18 @@ function moverMes(mes: string, n: number): string {
 async function pedirPanel(mes: string): Promise<{ datos: DatosPanel | null; error: string | null }> {
   try {
     const zona = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const { data, error } = await supabaseNavegador().rpc('panel_mes', { p_mes: mes, p_tz: zona });
-    if (error || !data) throw error ?? new Error('vacío');
-    return { datos: data as DatosPanel, error: null };
+    const [a, m] = mes.split('-').map(Number);
+    const desde = new Date(a, m - 1, 1).toISOString();
+    const hasta = new Date(a, m, 1).toISOString();
+    const sb = supabaseNavegador();
+    const [panel, errores] = await Promise.all([
+      sb.rpc('panel_mes', { p_mes: mes, p_tz: zona }),
+      sb.rpc('admin_errores_web', { p_desde: desde, p_hasta: hasta }),
+    ]);
+    if (panel.error || !panel.data) throw panel.error ?? new Error('vacío');
+    // Si el registro de errores no responde, el resto del panel se muestra igual ("Sin datos" en Salud).
+    const datos = { ...(panel.data as DatosPanel), errores_web: errores.error ? null : (errores.data as ErroresWeb) };
+    return { datos, error: null };
   } catch {
     return {
       datos: null,

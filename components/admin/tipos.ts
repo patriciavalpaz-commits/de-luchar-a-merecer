@@ -5,6 +5,13 @@ export type Paso = { clave: string; embudo: 'cuaderno' | 'app'; actual: number; 
 export type Canal = { canal: string; visitas: number; checkouts: number; ventas: number; clientas: number; neto: number | null; sin_neto: number; gasto: number | null };
 export type Ganancia = { moneda: string; facturado: number | null; hotmart: number | null; afiliados: number | null; neto: number | null };
 
+export type ErroresWeb = {
+  total: number;
+  distintos: number;
+  ultimos_7d: number;
+  recientes: { fecha: string; donde: 'navegador' | 'pagina' | 'servidor'; mensaje: string; ruta: string | null; veces: number }[];
+};
+
 export type DatosPanel = {
   mes: string;
   zona: string;
@@ -68,6 +75,8 @@ export type DatosPanel = {
     acciones_recientes: { fecha: string; accion: string; email: string | null; detalle: string | null }[];
   };
   ajustes: Partial<Record<ClaveAjuste, number>>;
+  /** Registro propio de errores de la web; null si no se pudo leer. */
+  errores_web?: ErroresWeb | null;
   precios_lista_usd: { mensual: number; anual: number };
 };
 
@@ -233,6 +242,16 @@ export function avisos(d: DatosPanel): Aviso[] {
       que: `${s.hotmart_rechazados_7d} ${s.hotmart_rechazados_7d === 1 ? 'aviso llegó' : 'avisos llegaron'} sin la clave de Hotmart y se rechazaron`,
       porque: 'Puede ser una prueba nuestra o alguien intentando entrar. Tus datos están protegidos.',
       hacer: 'Si nadie estaba haciendo pruebas, pídele a quien te ayuda con la web que lo revise.',
+      ir: 'salud',
+    });
+  }
+  const ew = d.errores_web;
+  if (ew && ew.ultimos_7d >= 5) {
+    out.push({
+      tono: 'aviso',
+      que: `La web tuvo ${fmtNum(ew.ultimos_7d)} errores técnicos esta semana`,
+      porque: 'Alguna visitante o clienta pudo ver una página que no cargó o un botón que no respondió.',
+      hacer: 'Mira cuáles fueron en Salud y pásaselos a quien te ayuda con la web.',
       ir: 'salud',
     });
   }

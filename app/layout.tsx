@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Great_Vibes, Lato, Montserrat, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { MedirCheckout } from "@/components/medir/Medir";
+import { VigiaErrores } from "@/components/medir/VigiaErrores";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh">
         {children}
         <MedirCheckout />
+        <VigiaErrores />
       </body>
     </html>
   );
